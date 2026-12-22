@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Data tidak di-commit; hanya manifest yang boleh masuk repositori.
+verified/*
+!verified/*/
+!verified/**/dataset_manifest.json
+
+.venv/
+verified/
+__pycache__/
+*.npy
+*.npz

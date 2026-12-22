@@ -1,0 +1,43 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\hp\Downloads\PROJECT PEMPAR\sispar-topik-a\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\hp\Downloads\PROJECT PEMPAR\sispar-topik-a
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/test_correctness.py::test_relative_error_identik_nol PASSED        [  2%]
+tests/test_correctness.py::test_relative_error_terskala_energi PASSED    [  5%]
+tests/test_correctness.py::test_allclose_menolak_hasil_yang_benar PASSED [  8%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[1-10000] PASSED     [ 11%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[1-100000] PASSED    [ 14%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[1-1000000] PASSED   [ 17%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[2-10000] PASSED     [ 20%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[2-100000] PASSED    [ 23%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[2-1000000] PASSED   [ 26%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[4-10000] PASSED     [ 29%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[4-100000] PASSED    [ 32%]
+tests/test_correctness.py::test_fft_cpu_lolos_ambang[4-1000000] PASSED   [ 35%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[1-100000] PASSED   [ 38%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[1-1000000] PASSED  [ 41%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[2-100000] PASSED   [ 44%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[2-1000000] PASSED  [ 47%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[4-100000] PASSED   [ 50%]
+tests/test_correctness.py::test_stft_cpu_lolos_ambang[4-1000000] PASSED  [ 52%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[1-10000] PASSED [ 55%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[1-100000] PASSED [ 58%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[1-1000000] PASSED [ 61%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[2-10000] PASSED [ 64%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[2-100000] PASSED [ 67%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[2-1000000] PASSED [ 70%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[4-10000] PASSED [ 73%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[4-100000] PASSED [ 76%]
+tests/test_correctness.py::test_korelasi_cpu_lolos_ambang[4-1000000] PASSED [ 79%]
+tests/test_correctness.py::test_korelasi_fft_setara_direct[10000] PASSED [ 82%]
+tests/test_correctness.py::test_korelasi_fft_setara_direct[100000] PASSED [ 85%]
+tests/test_correctness.py::test_korelasi_fft_setara_direct[1000000] PASSED [ 88%]
+tests/test_correctness.py::test_hasil_korelasi_tidak_bergantung_jumlah_thread[2] PASSED [ 91%]
+tests/test_correctness.py::test_hasil_korelasi_tidak_bergantung_jumlah_thread[4] PASSED [ 94%]
+tests/test_correctness.py::test_hasil_korelasi_tidak_bergantung_jumlah_thread[8] PASSED [ 97%]
+tests/test_correctness.py::test_blas_terkunci_satu_thread PASSED         [100%]
+
+============================= 34 passed in 2.76s ==============================

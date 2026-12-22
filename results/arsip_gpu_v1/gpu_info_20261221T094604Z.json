@@ -1,0 +1,15 @@
+{
+  "gpu_nama": "Tesla T4",
+  "gpu_cc": "7.5",
+  "gpu_sm": 40,
+  "gpu_vram_gb": 14.56,
+  "gpu_clock_mhz": 1590,
+  "gpu_mem_clock_mhz": 5001,
+  "gpu_bus_width_bit": 256,
+  "cupy": "14.0.1",
+  "cuda_runtime": 13000,
+  "numpy": "2.4.6",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "gpu_bw_teoretis_GBps": 320.1
+}

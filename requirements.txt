@@ -1,0 +1,12 @@
+# Topik A -- Akselerasi Pemrosesan Sinyal RF (CPU Multi-Core vs GPU)
+# Versi dikunci; versi persis hasil resolusi ada di requirements.lock
+numpy>=2.0
+scipy>=1.11
+numba>=0.60
+psutil>=5.9
+threadpoolctl>=3.2
+pandas>=2.0
+matplotlib>=3.8
+pytest>=8.0
+# GPU (hanya di Google Colab, JANGAN dipasang di laptop):
+#   cupy-cuda12x

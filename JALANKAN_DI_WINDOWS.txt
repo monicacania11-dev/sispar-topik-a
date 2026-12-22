@@ -1,0 +1,45 @@
+LANGKAH CEPAT DI WINDOWS (PowerShell)
+=====================================
+
+1) Buka folder ini di VS Code / Antigravity, lalu Terminal > New Terminal.
+
+2) Sekali saja -- buat lingkungan:
+
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+
+   Kalau muncul "running scripts is disabled", ketik dulu:
+   Set-ExecutionPolicy -Scope Process Bypass
+   lalu ulangi baris Activate.ps1.
+
+3) WAJIB -- diagnostik mesin (catat keluarannya untuk README & paper):
+
+   python bench/cek_mesin.py
+
+   Periksa: cpu/wall harus NAIK bersama p. Kalau tetap ~1.00 padahal
+   core > 1, hentikan dan laporkan -- angka scaling tidak akan sah.
+
+4) Jalankan semuanya (verifikasi -> tes -> benchmark -> grafik):
+
+   python bench/run_all.py
+
+   Perkiraan 10-25 menit tergantung mesin. Pasang charger, set mode
+   performance, tutup aplikasi berat, jangan sentuh laptop saat berjalan.
+
+5) Bagian GPU: buka notebooks/colab_gpu_topik_a.ipynb di Google Colab,
+   Runtime > Change runtime type > T4 GPU. Unggah:
+     - download_verified_datasets.py
+     - verified/topik_a/dataset_manifest.json
+   Jalankan semua sel, unduh CSV-nya.
+
+6) Salin CSV Colab ke results\raw\ lalu:
+
+   python results/make_figures.py
+
+   Grafik break-even CPU vs GPU baru muncul setelah langkah ini.
+
+HASILNYA ADA DI:
+   results\raw\      -> CSV mentah (semua run, untuk lampiran repo)
+   results\tables\   -> scaling_semua.csv  <- SEMUA angka paper dari sini
+   results\figures\  -> PNG untuk paper

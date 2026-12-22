@@ -1,0 +1,282 @@
+# Topik A — Akselerasi Pemrosesan Sinyal RF Hibrida: CPU Multi-Core vs GPU
+
+Proyek Akhir **Sistem Paralel & Komputasi Terdistribusi (Berbasis Python)**
+Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
+
+| | |
+|---|---|
+| **Kelompok** | *(isi nama kelompok)* |
+| **Anggota** | *(NIM — Nama — peran teknis)* |
+| **Topik** | A — FFT & matched filter pada sinyal I/Q `complex64` hingga 10⁷ sampel |
+| **Arsitektur** | Single-node multi-core + GPU (Google Colab T4) |
+
+---
+
+## 1. Pertanyaan riset
+
+> Pada ukuran sinyal berapa GPU mulai lebih cepat daripada CPU multi-core, dan
+> komponen apa (transfer PCIe, peluncuran kernel, pembuatan plan cuFFT) yang
+> mendominasi pada ukuran kecil?
+
+Pertanyaan turunan yang muncul dari pengukuran:
+
+1. Apakah `scipy.fft(workers=p)` menskala berbeda untuk **satu FFT 1-D panjang**
+   dibanding **FFT ter-batch (STFT)** dengan jumlah sampel yang sama?
+2. Kapan paralelisme **tidak** menguntungkan — yakni kapan mengganti algoritma
+   lebih baik daripada menambah thread?
+
+## 2. Reproduksi dengan satu perintah
+
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # Windows PowerShell
+pip install -r requirements.txt     # atau, versi terkunci persis: pip install uv; uv sync
+
+python bench/cek_mesin.py           # WAJIB: diagnostik sebelum run resmi
+python bench/run_all.py             # verifikasi -> tes -> benchmark -> grafik
+```
+
+`run_all.py` menjalankan, berurutan dan berhenti pada kegagalan pertama:
+
+| # | Langkah | Keluaran |
+|---|---|---|
+| 0 | `freeze --topik A` (bila `verified/` belum ada) | `verified/topik_a/` |
+| 1 | `verify --topik A` — SHA-256 terhadap manifest | `A=LOLOS` |
+| 2 | `pytest tests/` — kriteria kebenaran | 34 tes |
+| 3 | `bench/bench_cpu.py` — 3 kernel × 4 ukuran × 4 nilai p × ≥5 run | `results/raw/*.csv` |
+| 4 | `results/make_figures.py` | `results/tables/`, `results/figures/` |
+
+Bagian GPU dijalankan terpisah di `notebooks/colab_gpu_topik_a.ipynb`
+(Runtime → T4 GPU). Notebook memeriksa kebenaran kernel GPU sendiri (uji cepat
+sebelum benchmark, lalu `rel_err` setiap run terhadap ambang 1e-4). Salin
+`gpu_colab_*.csv` dan `gpu_info_*.json` hasilnya ke `results/raw/`, lalu ulangi
+langkah 4 — grafik break-even CPU vs GPU baru muncul setelah CSV GPU tersedia.
+
+Langkah analisis tambahan (semua membaca CSV di repositori):
+
+```bash
+python bench/uji_omp.py                      # uji 4 konfigurasi penguncian thread -> results/omp/
+python results/analisis_lanjut.py            # break-even, anatomi GPU, ekstrapolasi Karp-Flatt
+python results/fig_mode_daya.py              # grafik perbandingan mode daya
+python paper/pembangun_docx/cek_angka.py     # cek setiap angka tabel paper terhadap CSV
+```
+
+Versi seluruh pustaka dikunci di `uv.lock` (`uv sync`) dan dicatat persis dari
+lingkungan pengukuran di `requirements.lock` (`pip freeze`).
+
+## 3. Struktur repositori
+
+```
+src/            env_lock.py  signals.py  correctness.py
+                kernels_seq.py  kernels_cpu.py
+tests/          test_correctness.py        (34 tes)
+bench/          cek_mesin.py  harness.py  bench_cpu.py  run_all.py  uji_omp.py
+results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py
+  raw/          CSV mentah data utama (CPU Best performance + GPU Colab) + gpu_info
+  arsip_energy_saver/   CSV mentah pengukuran pembanding (energy saver aktif)
+  omp/          CSV uji konfigurasi penguncian thread
+  tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
+notebooks/      colab_gpu_topik_a.ipynb
+data/           download_verified_datasets.py  (skrip dosen; data TIDAK di-commit)
+paper/          Paper_IEEE_Topik_A.docx, DESIGN_BRIEF.md, KERANGKA_PAPER_IEEE.md
+  pembangun_docx/       skrip pembangun paper + cek_angka.py
+pyproject.toml  uv.lock  requirements.txt  requirements.lock
+```
+
+## 3a. Topologi
+
+Topik A tidak memakai klaster. Ada dua mesin yang **tidak terhubung** selama
+pengukuran; keduanya membangkitkan data yang sama dari generator berseed, dan
+kesamaan data dibuktikan dengan hash SHA-256 aliran `iq_stream_10M_complex64.npy`.
+
+```
++-----------------------------------+      +-----------------------------------+
+| Laptop (mesin CPU utama)          |      | Google Colab (mesin GPU)          |
+| AMD Ryzen 5 7540U, 6C/12T, 15,3GB |      | 2 vCPU + NVIDIA Tesla T4 (PCIe)   |
+| Windows 11, Python 3.13.9         |      | Linux, Python 3.13.18, CuPy 14.0.1|
+| bench_cpu.py: p = 1, 2, 4, 8      |      | notebook: H2D | kernel | D2H      |
++----------------+------------------+      +-----------------+-----------------+
+                 | results/raw/cpu_*.csv                     | gpu_colab_*.csv
+                 +-------------------> repositori <----------+ (diunduh manual)
+```
+
+Tidak ada komunikasi jaringan di dalam eksperimen, sehingga latensi jaringan
+tidak relevan; transfer yang diukur hanya transfer host–GPU melalui PCIe di
+dalam mesin Colab.
+
+## 4. Dataset
+
+Dibangkitkan oleh skrip dosen `download_verified_datasets.py` v2.0.0, **seed 2026**.
+Topik A sepenuhnya **sintetis dan offline** — tidak butuh internet.
+
+| File | Jenis | Isi |
+|---|---|---|
+| `iq_stream_10M_complex64.npy` | sintetis | 10⁷ sampel QPSK, 8 sps, AWGN SNR 10 dB |
+| `frames_sintetis_N2x128.npz` | sintetis | 15.000 frame (N,2,128): 5 modulasi × 6 SNR |
+
+> **Data sintetis ini BUKAN RadioML** dan tidak boleh disitasi sebagai RadioML.
+> Di paper tulis "sinyal I/Q sintetis (QPSK, AWGN, seed 2026)".
+> Bila memakai `RML2016.10a_dict.pkl` asli: unduh dari DeepSig, taruh di
+> `verified/topik_a/`, jalankan `verify --topik A`, dan buka dengan `pickle`
+> **hanya** bila hasilnya `[OK]` — pickle dapat menjalankan kode sembarang.
+
+Folder `verified/` tidak di-commit (lihat `.gitignore`); hanya manifest yang masuk repo.
+
+## 5. Kriteria kebenaran
+
+Error relatif ternormalisasi, dilaporkan **per ukuran N**:
+
+$$\varepsilon = \frac{\lVert a - b\rVert_2}{\lVert a\rVert_2} < 10^{-4}$$
+
+**`np.allclose` sengaja tidak dipakai.** Bukti eksekutabel ada di
+`tests/test_correctness.py::test_allclose_menolak_hasil_yang_benar`: korelasi
+berbasis FFT benar secara matematis (ε = 2,4×10⁻⁷, lolos dengan margin ~400×),
+tetapi `np.allclose` dengan toleransi bawaan — yang dikalibrasi untuk `float64`,
+bukan `complex64` — **menolaknya**.
+
+Uji tambahan `test_hasil_korelasi_tidak_bergantung_jumlah_thread` memastikan
+keluaran `prange` **bit-identik** untuk p = 1, 2, 4, 8. Inilah alasan kernel
+Numba memakai `fastmath=False` dan akumulator `complex128`.
+
+## 6. Penguncian thread: BLAS dikunci, `OMP_NUM_THREADS` tidak
+
+TOR Bagian 4 butir 3 meminta `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, dan
+`MKL_NUM_THREADS` dikunci. Mengunci ketiganya secara naif **menonaktifkan
+`scipy.fft(workers=p)`**, yaitu justru objek yang diukur.
+
+> **Perhatian:** tabel di bawah diukur di **lingkungan uji pengembangan
+> (Linux, 2 core)**, bukan di mesin kelompok. Angka ini **tidak boleh** dikutip
+> di paper sebagai hasil kelompok. Ukur ulang di mesin kalian dengan
+> `python bench/uji_omp.py` (hasil ke `results/omp/`), lalu kutip hasil itu.
+> **Hasil di mesin kelompok** (`results/omp/uji_omp_20261221T142917Z.csv`, mode
+> Best performance; pembanding energy saver di `results/arsip_energy_saver/`):
+> `scipy.fft(workers=p)` tidak memakai lebih dari satu core di keempat
+> konfigurasi (S(p) 0,98–1,05; cpu/wall sudah 1,3–1,4 pada workers = 1 dan tidak
+> naik bersama p), termasuk tanpa penguncian sama sekali. Perangkap ini **tidak dapat ditunjukkan** di mesin
+> kelompok dan tidak diklaim sebagai hasil di paper.
+
+Diukur pada FFT ter-batch (2048 × 8192), lingkungan uji 2-core:
+
+| Variabel dikunci ke 1 | S(2) | cpu/wall pada workers=2 |
+|---|---|---|
+| (tidak ada) | 1,52 | 1,70 |
+| `OMP_NUM_THREADS` saja | **1,00** | 1,00 |
+| `OPENBLAS` + `MKL` + `BLIS` saja | **1,69** | 1,90 |
+| ketiganya (cara naif) | **1,02** | 1,00 |
+
+`OMP_NUM_THREADS=1` menjadi plafon keras bagi pool thread pocketfft.
+
+**Kebijakan proyek ini:** kunci BLAS saja (`src/env_lock.py::lock_threads`),
+biarkan `OMP_NUM_THREADS` tidak diset. Paralelisme dikendalikan eksplisit
+per pemanggilan lewat `workers=p` dan `set_num_threads(p)`. Niat TOR —
+mencegah baseline "1 core" diam-diam memakai banyak core lewat BLAS — tetap
+terpenuhi sepenuhnya, dan diverifikasi dengan `threadpoolctl` (bukan sekadar
+membaca variabel lingkungan) pada setiap run.
+
+Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Kalau
+`cpu/wall` tetap ~1,00 padahal core > 1, angka scaling kamu tidak sah.
+
+## 7. Metodologi pengukuran
+
+| Ketentuan TOR | Implementasi |
+|---|---|
+| Dua baseline | T₁ absolut = sekuensial murni tercepat; T₁ relatif = kode paralel pada p=1. Keduanya di `results/tables/scaling_*.csv` |
+| Thread BLAS dikunci | `src/env_lock.py`, diverifikasi `threadpoolctl` tiap run |
+| Warm-up terpisah | Kompilasi JIT Numba, plan pocketfft/cuFFT, inisialisasi konteks CUDA → kolom `warmup_s` |
+| ≥ 5 run | `--runs 5` (minimum dipaksakan di `harness.ukur`) |
+| Median + mean ± std | Dihitung ulang dari CSV oleh `make_figures.py` |
+| Alat ukur | `time.perf_counter()` (CPU); `cp.cuda.Event` + `synchronize()` (GPU) |
+| Karp–Flatt | e = (1/S − 1/p)/(1 − 1/p) per p, dibandingkan prediksi Amdahl |
+| Telusur angka | Satu baris CSV = satu run; tidak ada agregat yang disimpan mentah |
+
+Setiap baris CSV juga merekam frekuensi CPU saat itu, untuk mendeteksi thermal
+throttling.
+
+### Catatan p = 8 pada mesin < 8 core
+
+`cap_numba_threads()` menaikkan plafon `NUMBA_NUM_THREADS` agar skenario p = 8
+tetap bisa dijalankan dalam mode **oversubscribed**. Hasilnya sah, tetapi wajib
+dilaporkan apa adanya: E(p) yang turun tajam di p = 8 pada mesin 4-core adalah
+akibat oversubscription, bukan sifat algoritma. `bench/cek_mesin.py` mencetak
+label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
+
+## 8. Lingkungan
+
+| Butir | Mesin CPU (utama) | GPU (Colab) |
+|---|---|---|
+| Model CPU / GPU | AMD Ryzen 5 7540U (Zen 4) | NVIDIA Tesla T4 (cc 7.5, 40 SM) |
+| Core fisik / logis | 6 / 12 | — |
+| RAM / VRAM | 15.3 GB | 14.56 GB (dari 16 GB kartu T4) |
+| Clock GPU / memori | — | 1590 MHz / 5001 MHz, bus 256-bit (BW teoretis 320.1 GB/s) |
+| OS | Windows 11 (build 10.0.26300), tanpa WSL2 | Linux 6.6.159+ (Google Colab) |
+| Python | 3.13.9 | 3.13.18 |
+| Status GIL | aktif (GIL on) | aktif (GIL on) |
+| numpy / scipy / numba | 2.5.5 / 1.18.1 / 0.68.1 | numpy 2.4.6 / cupy 14.0.1 (CUDA runtime 13.0) |
+| Mode daya & charger | **Utama:** Best performance, energy saver mati, charger tercolok. **Pembanding:** Balanced, energy saver aktif (dibaca setelah pengukuran) | — (terkelola Google) |
+| Frekuensi CPU (psutil) | Utama: 3201 MHz di semua run. Pembanding: 2489–3201 MHz (2489 MHz di semua run FFT) | — |
+| Thermal throttling | tidak dapat dipastikan: psutil di Windows tidak melaporkan clock boost sebenarnya | tidak dipantau |
+
+> Perbandingan CPU (laptop) dan GPU (Colab) adalah **lintas mesin**. TOR Bagian 2
+> mengizinkannya untuk Topik A asalkan spesifikasi keduanya dilaporkan lengkap.
+> Colab hanya punya ±2 vCPU, jadi **angka CPU dari Colab tidak dipakai sama sekali**.
+
+> **Catatan label CSV.** Kolom `thread_lock` di `results/raw/cpu_20261221T090635Z.csv`
+> bertuliskan `OMP/OPENBLAS/MKL=1`. Label itu ditulis mati di kode versi lama dan
+> keliru: saat run tersebut `lock_threads(1)` mengunci BLAS ke 1 dan **menghapus**
+> `OMP_NUM_THREADS` sebelum NumPy diimpor (lihat `src/env_lock.py`). CSV mentah
+> tidak diubah; versi kode sekarang menulis label dari konfigurasi yang berlaku.
+
+### Temuan khusus mesin ini
+
+Data utama: `results/raw/cpu_20261221T142727Z.csv` (Best performance) dan
+`results/raw/gpu_colab_20261221T094604Z.csv`. Data pembanding mode energy saver
+ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
+`results/raw/`, supaya tidak tercampur saat agregasi.
+
+- **scipy.fft(workers=p) tidak scaling** di mesin ini (S(p) 0,68–1,19 untuk FFT
+  1-D dan STFT), di kedua mode daya. `bench/uji_omp.py` menunjukkan hal yang sama
+  di empat konfigurasi penguncian thread, jadi penyebabnya bukan penguncian.
+- **Korelasi Numba prange scaling**: S(8) = 3,06–3,41, E(2) 0,94–0,99 untuk
+  N >= 10^5. Karp–Flatt pada p = 8 seragam 0,19–0,23.
+- **Algoritma vs paralelisme (H3)**: direct paralel mengalahkan korelasi FFT
+  sekuensial hanya untuk N <= 10^5 (p >= 4–8). Untuk N >= 10^6 model
+  Amdahl–Karp–Flatt memprediksi 14–33 thread, melebihi 12 core logis.
+- **Break-even GPU**: FFT 1-D antara 10^4 dan 10^5; korelasi antara 10^5 dan
+  10^6; STFT tidak tercapai sampai 10^7 (CPU tetap 1,8–9,4x lebih cepat).
+- **Mode daya**: energy saver membuat kernel CPU 1,4–2,1x lebih lambat tetapi
+  menaikkan S(8) korelasi dari 3,41 ke 4,78, sehingga kesimpulan H3 berubah.
+- Seluruh 34 tes kebenaran lolos; rel_err 1,2e-7 sampai 3,0e-7 (ambang 1e-4).
+
+## 9. Keterbatasan
+
+- CPU dan GPU diukur di mesin berbeda (diizinkan TOR Bagian 2 untuk Topik A).
+- Transfer GPU memakai memori *pageable*, bukan *pinned*; memori pinned akan
+  memperbaiki waktu H2D/D2H dan menggeser titik break-even ke N lebih kecil.
+- Sinyal sintetis, bukan tangkapan SDR nyata. File DeepSig RadioML 2016.10A
+  yang diminta TOR untuk uji korelasi tidak dipakai (skrip data menyediakan
+  opsi `--radioml` bila file tersedia); seluruh uji korelasi memakai aliran QPSK
+  sintetis.
+- Mode daya pengukuran pembanding (energy saver) dibaca setelah pengukuran,
+  bukan direkam otomatis oleh harness.
+- Colab T4 dibagi bersama pengguna lain; varians antar-sesi dilaporkan lewat std.
+- Windows tanpa WSL2. TOR menyarankan Linux/WSL2, tetapi Topik A tidak
+  mewajibkan klaster fisik sehingga tidak ada kebutuhan MPI/Ray multi-node.
+
+## 10. Penggunaan AI (TOR Bagian 8 butir D)
+
+*(Wajib diisi dan diulang di bagian akhir paper.)*
+
+Alat AI (Claude) dipakai untuk: menyusun kerangka repositori, menulis harness
+pengukuran dan skrip grafik, menyusun draf teks paper, serta menyunting bahasa. Seluruh **angka hasil
+eksperimen berasal dari log CSV** yang dibangkitkan di mesin kelompok; tidak ada
+angka yang dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami
+dan mampu menjelaskan seluruh kode dan hasil.
+
+## 11. Sitasi
+
+- T. J. O'Shea and N. West, "Radio Machine Learning Dataset Generation with GNU
+  Radio," *Proc. GNU Radio Conference*, 2016. — *hanya bila RadioML asli dipakai.*
+- D. I. Putra and D. Yolanda, "download_verified_datasets.py: paket data
+  terverifikasi Proyek Akhir Sistem Paralel," versi 2.0.0, Desember 2026.
+  Data sintetis Topik A, seed 2026 (dicatat di
+  `verified/topik_a/dataset_manifest.json`).
