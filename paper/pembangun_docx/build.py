@@ -210,6 +210,28 @@ def kode(kunci):
     return hasil
 
 
+# ---------------------------------------------------------------- keterangan bantuan AI
+def catatan_ai(teks):
+    """Paragraf kecil rata kiri-kanan di bawah bab/tabel/gambar: bagian mana yang dibantu AI."""
+    p = para("tablefootnote", teks)
+    ppr = p.find(qn("w:pPr"))
+    gaya = ppr.find(qn("w:pStyle"))
+    for c in list(ppr):
+        ppr.remove(c)
+    ppr.append(gaya)
+    npr = OxmlElement("w:numPr"); nid = OxmlElement("w:numId"); nid.set(qn("w:val"), "0"); npr.append(nid); ppr.append(npr)
+    sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "40"); sp.set(qn("w:after"), "120"); ppr.append(sp)
+    ind = OxmlElement("w:ind"); ind.set(qn("w:left"), "0"); ind.set(qn("w:hanging"), "0"); ind.set(qn("w:firstLine"), "0"); ppr.append(ind)
+    jc = OxmlElement("w:jc"); jc.set(qn("w:val"), "both"); ppr.append(jc)
+    for r in p.iter(qn("w:r")):
+        rpr = r.find(qn("w:rPr"))
+        if rpr is None:
+            rpr = OxmlElement("w:rPr"); r.insert(0, rpr)
+        if rpr.find(qn("w:i")) is None:
+            rpr.append(OxmlElement("w:i"))
+    return p
+
+
 # ---------------------------------------------------------------- persamaan
 n_eq = [0]
 
@@ -269,8 +291,13 @@ for k, el in enumerate(blok_penulis, start=1):
         for c in list(r):
             if c.tag in (qn("w:sz"), qn("w:szCs"), qn("w:i"), qn("w:iCs")):
                 r.remove(c)
-    isi_ulang(el, [(f"[Nama Anggota {k}]", False), ("[Program Studi]", True),
-                   ("[Universitas]", True), ("[Kota], Indonesia", False), ("[email]", False)])
+    pn = (getattr(K, "PENULIS", None) or [{}] * 2)[k - 1]
+    baris = [(pn.get("nama", f"[Nama Anggota {k}]"), False)]
+    if pn.get("nim"):
+        baris.append((f"NIM {pn['nim']}", False))
+    baris += [(pn.get("prodi", "[Program Studi]"), True), (pn.get("universitas", "[Universitas]"), True),
+              (pn.get("kota", "[Kota]") + ", Indonesia", False), (pn.get("email", "[email]"), False)]
+    isi_ulang(el, baris)
     if k > 1:
         cb = OxmlElement("w:r"); br = OxmlElement("w:br"); br.set(qn("w:type"), "column"); cb.append(br)
         el.find(qn("w:pPr")).addnext(cb)
@@ -297,6 +324,9 @@ mulai = 16
 for el in anak[mulai:anak.index(jangkar)]:
     body.remove(el)
 
+if getattr(K, "AI_ABSTRAK", None):
+    kata_kunci.addnext(catatan_ai(K.AI_ABSTRAK))
+
 blok = []
 for jenis, data in K.ISI:
     if jenis == "h1":
@@ -317,6 +347,8 @@ for jenis, data in K.ISI:
         blok += gambar(data)
     elif jenis == "kode":
         blok += kode(data)
+    elif jenis == "ai":
+        blok.append(catatan_ai(data))
     else:
         raise ValueError(jenis)
 

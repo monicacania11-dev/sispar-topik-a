@@ -6,7 +6,7 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 | | |
 |---|---|
 | **Kelompok** | *(isi nama kelompok)* |
-| **Anggota** | *(NIM — Nama — peran teknis)* |
+| **Anggota** | 2411511003 — Monica Cania — *(isi peran)*<br>2411511011 — Aliyah Zahratul Salsa Dira — *(isi peran)* |
 | **Topik** | A — FFT & matched filter pada sinyal I/Q `complex64` hingga 10⁷ sampel |
 | **Arsitektur** | Single-node multi-core + GPU (Google Colab T4) |
 
@@ -58,8 +58,15 @@ Langkah analisis tambahan (semua membaca CSV di repositori):
 python bench/uji_omp.py                      # uji 4 konfigurasi penguncian thread -> results/omp/
 python results/analisis_lanjut.py            # break-even, anatomi GPU, ekstrapolasi Karp-Flatt
 python results/fig_mode_daya.py              # grafik perbandingan mode daya
-python paper/pembangun_docx/cek_angka.py     # cek setiap angka tabel paper terhadap CSV
+python results/analisis_pinned.py            # tabel dan grafik uji memori pinned (Bab III-I)
+python bench/profil_memori.py                # profil memori CPU -> results/memori/
+python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
+python paper/pembangun_docx/cek_angka.py     # cek 593 angka paper terhadap CSV
 ```
+
+Uji memori pinned dijalankan di Colab: bagian 9 notebook (uji pertama), lalu
+`notebooks/uji_pinned_v2.py` setelah bagian 1–5 (uji kedua, dipakai di paper).
+Hasilnya disimpan di `results/pinned/`, bukan `results/raw/`.
 
 Versi seluruh pustaka dikunci di `uv.lock` (`uv sync`) dan dicatat persis dari
 lingkungan pengukuran di `requirements.lock` (`pip freeze`).
@@ -68,18 +75,26 @@ lingkungan pengukuran di `requirements.lock` (`pip freeze`).
 
 ```
 src/            env_lock.py  signals.py  correctness.py
-                kernels_seq.py  kernels_cpu.py
+                kernels_seq.py  kernels_cpu.py  radioml.py
 tests/          test_correctness.py        (34 tes)
 bench/          cek_mesin.py  harness.py  bench_cpu.py  run_all.py  uji_omp.py
-results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py
+                bench_radioml.py  profil_memori.py
+results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_pinned.py
   raw/          CSV mentah data utama (CPU Best performance + GPU Colab) + gpu_info
   arsip_energy_saver/   CSV mentah pengukuran pembanding (energy saver aktif)
+  arsip_gpu_v1/ CSV run GPU pertama (dipakai untuk biaya start dingin)
   omp/          CSV uji konfigurasi penguncian thread
+  memori/       CSV profil memori CPU
+  gpu_tambahan/ CSV memori dan kondisi GPU (clock, suhu, daya)
+  radioml/      CSV uji korelasi pada frame RadioML
+  pinned/       CSV uji memori pinned (uji pertama dan kedua)
   tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
-notebooks/      colab_gpu_topik_a.ipynb
+notebooks/      colab_gpu_topik_a.ipynb  uji_pinned_v2.py
 data/           download_verified_datasets.py  (skrip dosen; data TIDAK di-commit)
 paper/          Paper_IEEE_Topik_A.docx, DESIGN_BRIEF.md, KERANGKA_PAPER_IEEE.md
   pembangun_docx/       skrip pembangun paper + cek_angka.py
+slide/          Slide_Demo_Topik_A.pptx  .pdf
+AI_USAGE.md     rincian bantuan AI per berkas
 pyproject.toml  uv.lock  requirements.txt  requirements.lock
 ```
 
@@ -107,7 +122,9 @@ dalam mesin Colab.
 ## 4. Dataset
 
 Dibangkitkan oleh skrip dosen `download_verified_datasets.py` v2.0.0, **seed 2026**.
-Topik A sepenuhnya **sintetis dan offline** — tidak butuh internet.
+Data utama Topik A **sintetis dan offline** — tidak butuh internet. Uji tambahan
+(paper Bab III-H) memakai frame asli DeepSig RadioML 2016.10A (CC BY-NC-SA 4.0),
+yang tidak di-commit; hanya CSV hasilnya yang ada di `results/radioml/`.
 
 | File | Jenis | Isi |
 |---|---|---|
@@ -214,13 +231,13 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 | numpy / scipy / numba | 2.5.5 / 1.18.1 / 0.68.1 | numpy 2.4.6 / cupy 14.0.1 (CUDA runtime 13.0) |
 | Mode daya & charger | **Utama:** Best performance, energy saver mati, charger tercolok. **Pembanding:** Balanced, energy saver aktif (dibaca setelah pengukuran) | — (terkelola Google) |
 | Frekuensi CPU (psutil) | Utama: 3201 MHz di semua run. Pembanding: 2489–3201 MHz (2489 MHz di semua run FFT) | — |
-| Thermal throttling | tidak dapat dipastikan: psutil di Windows tidak melaporkan clock boost sebenarnya | tidak dipantau |
+| Thermal throttling | tidak dapat dipastikan: psutil di Windows tidak melaporkan clock boost sebenarnya | clock, suhu, dan alasan pembatasan clock dicatat dengan nvidia-smi (`results/gpu_tambahan/`) |
 
 > Perbandingan CPU (laptop) dan GPU (Colab) adalah **lintas mesin**. TOR Bagian 2
 > mengizinkannya untuk Topik A asalkan spesifikasi keduanya dilaporkan lengkap.
 > Colab hanya punya ±2 vCPU, jadi **angka CPU dari Colab tidak dipakai sama sekali**.
 
-> **Catatan label CSV.** Kolom `thread_lock` di `results/raw/cpu_20261221T090635Z.csv`
+> **Catatan label CSV.** Kolom `thread_lock` di `results/arsip_energy_saver/cpu_20261221T090635Z.csv`
 > bertuliskan `OMP/OPENBLAS/MKL=1`. Label itu ditulis mati di kode versi lama dan
 > keliru: saat run tersebut `lock_threads(1)` mengunci BLAS ke 1 dan **menghapus**
 > `OMP_NUM_THREADS` sebelum NumPy diimpor (lihat `src/env_lock.py`). CSV mentah
@@ -229,7 +246,7 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 ### Temuan khusus mesin ini
 
 Data utama: `results/raw/cpu_20261221T142727Z.csv` (Best performance) dan
-`results/raw/gpu_colab_20261221T094604Z.csv`. Data pembanding mode energy saver
+`results/raw/gpu_colab_20261221T234257Z.csv`. Data pembanding mode energy saver
 ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 `results/raw/`, supaya tidak tercampur saat agregasi.
 
@@ -241,21 +258,24 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 - **Algoritma vs paralelisme (H3)**: direct paralel mengalahkan korelasi FFT
   sekuensial hanya untuk N <= 10^5 (p >= 4–8). Untuk N >= 10^6 model
   Amdahl–Karp–Flatt memprediksi 14–33 thread, melebihi 12 core logis.
-- **Break-even GPU**: FFT 1-D antara 10^4 dan 10^5; korelasi antara 10^5 dan
-  10^6; STFT tidak tercapai sampai 10^7 (CPU tetap 1,8–9,4x lebih cepat).
+- **Break-even GPU (pengukuran utama, transfer pageable)**: FFT 1-D antara 10^4 dan 10^5; korelasi antara 10^5 dan
+  10^6; STFT tidak tercapai sampai 10^7 (CPU tetap 1,7–10,4x lebih cepat).
+- **Memori pinned (uji kedua)**: titik impas FFT 1-D tetap; STFT turun ke antara
+  10^5 dan 10^6 (hanya setara CPU bila data harus disalin dulu ke buffer pinned);
+  korelasi di GPU sudah unggul mulai 10^4 bahkan dengan pageable, paling mungkin
+  karena clock GPU lebih tinggi daripada di pengukuran utama.
 - **Mode daya**: energy saver membuat kernel CPU 1,4–2,1x lebih lambat tetapi
   menaikkan S(8) korelasi dari 3,41 ke 4,78, sehingga kesimpulan H3 berubah.
-- Seluruh 34 tes kebenaran lolos; rel_err 1,2e-7 sampai 3,0e-7 (ambang 1e-4).
+- Seluruh 34 tes kebenaran lolos; rel_err 1,2e-7 sampai 2,9e-7 (ambang 1e-4).
 
 ## 9. Keterbatasan
 
 - CPU dan GPU diukur di mesin berbeda (diizinkan TOR Bagian 2 untuk Topik A).
-- Transfer GPU memakai memori *pageable*, bukan *pinned*; memori pinned akan
-  memperbaiki waktu H2D/D2H dan menggeser titik break-even ke N lebih kecil.
-- Sinyal sintetis, bukan tangkapan SDR nyata. File DeepSig RadioML 2016.10A
-  yang diminta TOR untuk uji korelasi tidak dipakai (skrip data menyediakan
-  opsi `--radioml` bila file tersedia); seluruh uji korelasi memakai aliran QPSK
-  sintetis.
+- Pengukuran GPU utama memakai memori *pageable* dan sebagian berjalan pada clock
+  rendah, sehingga titik impas STFT dan korelasinya berlaku untuk kondisi itu.
+  Uji pinned membandingkan GPU dengan waktu CPU dari sesi lain.
+- Sinyal utama sintetis. Frame RadioML 2016.10A dirangkai menjadi aliran hanya
+  untuk benchmark korelasi; tangkapan SDR nyata belum diuji.
 - Mode daya pengukuran pembanding (energy saver) dibaca setelah pengukuran,
   bukan direkam otomatis oleh harness.
 - Colab T4 dibagi bersama pengguna lain; varians antar-sesi dilaporkan lewat std.
@@ -264,7 +284,7 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 
 ## 10. Penggunaan AI (TOR Bagian 8 butir D)
 
-*(Wajib diisi dan diulang di bagian akhir paper.)*
+Rincian per berkas ada di `AI_USAGE.md`; ringkasannya diulang di akhir paper.
 
 Alat AI (Claude) dipakai untuk: menyusun kerangka repositori, menulis harness
 pengukuran dan skrip grafik, menyusun draf teks paper, serta menyunting bahasa. Seluruh **angka hasil
@@ -275,7 +295,7 @@ dan mampu menjelaskan seluruh kode dan hasil.
 ## 11. Sitasi
 
 - T. J. O'Shea and N. West, "Radio Machine Learning Dataset Generation with GNU
-  Radio," *Proc. GNU Radio Conference*, 2016. — *hanya bila RadioML asli dipakai.*
+  Radio," *Proc. GNU Radio Conference*, 2016. Dipakai untuk uji korelasi tambahan (Bab III-H).
 - D. I. Putra and D. Yolanda, "download_verified_datasets.py: paket data
   terverifikasi Proyek Akhir Sistem Paralel," versi 2.0.0, Desember 2026.
   Data sintetis Topik A, seed 2026 (dicatat di
