@@ -6,7 +6,7 @@ JUDUL = 'Kapan GPU Belum Sepadan: Studi Empiris Break-Even CPU Multi-Core dan GP
 ABSTRAK = ('Pemrosesan aliran sampel I/Q bertumpu pada FFT dan matched filter, dan pilihan antara CPU multi-core dan GPU untuk keduanya tidak selalu jelas karena GPU membawa biaya transfer data. Penelitian '
  'ini mengukur FFT 1-D, STFT ter-batch, dan matched filter pada sinyal sintetis terverifikasi berukuran 10^{4}–10^{7} sampel di CPU laptop 6-core (SciPy, Numba) dan GPU Tesla T4 (CuPy), dengan waktu '
  'kernel dan transfer diukur terpisah. Untuk FFT 1-D, GPU unggul mulai N antara 10^{4} dan 10^{5}; pada N = 10^{7} kernel cuFFT 54× lebih cepat dari CPU, tetapi waktu ujung-ke-ujung hanya 2,6× lebih '
- 'cepat karena 96% waktunya habis untuk transfer memori pageable. Untuk STFT, CPU tetap lebih cepat hingga N = 10^{7}. Pada rangkaian frame RadioML 2016.10A, semua hasil korelasi lolos kriteria '
+ 'cepat karena 96% waktunya habis untuk transfer memori pageable. Untuk STFT, CPU tetap lebih cepat hingga N = 10^{7} dengan transfer pageable, tetapi dengan memori pinned GPU unggul mulai N antara 10^{5} dan 10^{6}. Pada rangkaian frame RadioML 2016.10A, semua hasil korelasi lolos kriteria '
  'kebenaran dan waktu kernel GPU sama dengan pada sinyal sintetis. Matched filter yang diparalelkan dengan Numba mencapai S(8) = 3,41, tetapi model Amdahl dengan metrik Karp–Flatt memprediksi 14–33 '
  'thread dibutuhkan untuk menyamai korelasi berbasis FFT sekuensial pada N ≥ 10^{6}, melebihi 12 core logis mesin. Mode daya laptop ikut menentukan: dengan energy saver aktif, semua kernel 1,4–2,1× '
  'lebih lambat, tetapi speedup paralel lebih tinggi (S(8) = 4,78), sehingga paralelisme tampak mampu menyusul perubahan algoritma.')
@@ -174,7 +174,8 @@ TABEL = {'env': {'judul': 'Lingkungan Pengukuran',
                  ['10^{5}', '7,02', '7,34', '13,70', '4,10', '3,25', '3,27'],
                  ['10^{6}', '367,4', '35,92', '121,8', '37,92', '12,59', '15,01'],
                  ['10^{7}', '3038,9', '344,0', '1300,8', '353,4', '115,6', '168,7']],
-         'catatan': 'CPU: 5 run setelah 1 pemanasan, laptop mode Best performance. GPU: 10 run setelah 2 pemanasan dan 5 penstabil. Sumber: results/radioml/.'}}
+         'catatan': 'CPU: 5 run setelah 1 pemanasan, laptop mode Best performance. GPU: 10 run setelah 2 pemanasan dan 5 penstabil. Sumber: results/radioml/.'},
+ 'pin': {'judul': 'CPU Tercepat dan GPU Ujung-ke-Ujung menurut Jenis Memori Host (Median 30 Run, ms)', 'lebar': [760, 420, 720, 760, 760, 700, 760], 'kepala': ['Kernel', 'N', 'CPU tercepat', 'Pageable', 'Buffer ulang', 'Pinned', 'Pinned + salin'], 'isi': [['FFT 1-D', '10^{4}', '0,0342', '0,197', '0,191', '0,152', '0,160'], ['', '10^{5}', '0,657', '0,506', '0,496', '0,234', '0,365'], ['', '10^{6}', '9,782', '3,894', '3,849', '1,669', '3,021'], ['', '10^{7}', '135,0', '54,48', '42,25', '15,27', '30,54'], ['STFT', '10^{4}', '0,0204', '0,201', '0,191', '0,144', '0,164'], ['', '10^{5}', '0,166', '0,486', '0,481', '0,226', '0,365'], ['', '10^{6}', '2,856', '3,719', '3,799', '1,397', '2,766'], ['', '10^{7}', '30,04', '52,49', '40,49', '13,35', '28,49'], ['Korelasi', '10^{4}', '0,372', '0,308', '0,298', '0,255', '0,274'], ['', '10^{5}', '3,713', '1,672', '1,700', '1,409', '1,558'], ['', '10^{6}', '29,28', '15,04', '15,24', '12,84', '14,26'], ['', '10^{7}', '297,8', '167,8', '155,5', '128,3', '143,6']], 'catatan': 'CPU tercepat dari Tabel [$be] (sesi dan mesin berbeda). Pageable: array NumPy baru untuk setiap hasil. Buffer ulang: pageable, array hasil dipakai ulang. Pinned + salin: penyalinan data ke buffer pinned ikut diukur. Sumber: results/pinned/.'}}
 
 GAMBAR = {'arsitektur': ('ieee:arsitektur.png',
                 'Alur eksperimen: pembangkitan dan verifikasi data, eksekusi kernel di CPU dan GPU, uji kebenaran per run, pencatatan CSV, serta agregasi menjadi tabel dan gambar.'),
@@ -195,7 +196,8 @@ GAMBAR = {'arsitektur': ('ieee:arsitektur.png',
  'waktu_corr': ('fig_waktu_vs_N_corr.png', 'Waktu korelasi terhadap N: direct sekuensial, berbasis FFT sekuensial, Numba p = 4, dan GPU.'),
  'mode_daya': ('fig_mode_daya.png',
                'Pengaruh mode daya pada korelasi. Kiri: waktu Numba prange pada N = 10^{7} terhadap p; garis putus-putus: korelasi berbasis FFT sekuensial. Kanan: S_{abs} terhadap p untuk N = 10^{5} '
-               'dan 10^{7}.')}
+               'dan 10^{7}.'),
+ 'pinned': ('fig_pinned.png', 'Rasio waktu CPU tercepat terhadap GPU ujung-ke-ujung menurut jenis memori host (median). Di atas garis titik-titik, GPU lebih cepat.')}
 
 ISI = [('h1', 'Pendahuluan'),
  ('h2', 'Latar Belakang'),
@@ -233,7 +235,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('bullet', 'Karakterisasi titik impas CPU–GPU untuk tiga beban kerja pada N = 10^{4}–10^{7}, dengan waktu kernel, H2D, dan D2H diukur terpisah memakai CUDA Event.'),
  ('bullet',
   'Kuantifikasi bahwa keunggulan GPU untuk FFT dibatasi oleh bandwidth transfer memori pageable, bukan oleh komputasi, dan bahwa memecah sinyal menjadi frame (STFT) di CPU mengalahkan GPU di seluruh '
-  'rentang uji.'),
+  'rentang uji selama transfernya pageable.'),
  ('bullet', 'Uji terukur trade-off algoritma versus paralelisme untuk matched filter, termasuk ekstrapolasi jumlah thread yang dibutuhkan agar paralelisme menyamai perubahan algoritma.'),
  ('bullet',
   'Protokol penguncian thread yang memisahkan pustaka BLAS dari `OMP_NUM_THREADS`, beserta uji diagnostik rasio cpu/wall di empat konfigurasi, yang menunjukkan bahwa ketiadaan speedup '
@@ -301,7 +303,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('eq', 'S(p) = 1 / (e + (1 − e)/p)'),
  ('p',
   'Setiap run dicatat sebagai satu baris CSV beserta metadata lingkungannya: 640 run untuk hasil utama (320 CPU dan 320 GPU), ditambah 320 run CPU pembanding dalam mode energy saver, 160 run GPU '
-  'versi pertama yang diarsipkan dan hanya dipakai untuk biaya start dingin, serta 200 run pada rangkaian RadioML. Clock, suhu, dan daya GPU dicatat dengan nvidia-smi sebelum dan sesudah setiap '
+  'versi pertama yang diarsipkan dan hanya dipakai untuk biaya start dingin, 200 run pada rangkaian RadioML, serta 280 dan 2.160 run pada dua uji memori pinned. Clock, suhu, dan daya GPU dicatat dengan nvidia-smi sebelum dan sesudah setiap '
   'kernel. Median dipakai sebagai ukuran utama; Tabel [$s_corr] memuat median serta rata-rata ± simpangan baku, dan ketiga statistik itu untuk seluruh skenario tersedia di '
   '`results/tables/agregat_waktu.csv`. Waktu pemanasan dicatat terpisah untuk setiap skenario.'),
  ('h2', 'Penguncian Thread'),
@@ -420,7 +422,7 @@ ISI = [('h1', 'Pendahuluan'),
   '**Penyebab.** Untuk FFT 1-D, transfer mendominasi di semua N (Gambar [#rincian_fft], Tabel [$gpu]): H2D dan D2H mengambil 53% dari waktu total ujung-ke-ujung di N = 10^{4} (63% dari jumlah ketiga '
   'komponen yang diukur terpisah) dan 96% di N = 10^{7}. Pada N = 10^{7}, kernel cuFFT hanya 2,51 ms, sekitar 54× lebih cepat dari FFT CPU terbaik (135 ms), tetapi waktu ujung-ke-ujung hanya 2,6× '
   'lebih cepat. Bandwidth efektif transfer, dihitung dari 80 MB data (10^{7} sampel × 8 byte), hanya 3,6 GB/s untuk H2D dan 2,8 GB/s untuk D2H, jauh di bawah batas teoretis PCIe 3.0 x16 yang dipakai '
-  'T4 [@NV], karena memori host yang dipakai bersifat pageable, bukan pinned.'),
+  'T4 [@NV], karena array host yang dipakai bersifat pageable dan harus disalin dulu di sisi host; pengaruhnya diuji di Bab III-I.'),
  ('gambar', 'rincian_fft'),
  ('ai', '**Keterangan AI.** Grafik dibuat oleh skrip make_figures.py (ditulis dengan bantuan AI) dari CSV kelompok; AI tidak membuat atau mengubah datanya.'),
  ('tabel', 'gpu'),
@@ -449,10 +451,10 @@ ISI = [('h1', 'Pendahuluan'),
   'clock SM 735 MHz sebelum skenario ini dan 1590 MHz sesudahnya, dan dua run terukur pertama masih 25,2 dan 25,4 ms sebelum turun ke ±11,7 ms. Rasio waktu itu (2,2) sesuai dengan rasio clock (2,2), '
   'sehingga anomali run pertama paling mungkin disebabkan clock GPU yang belum naik saat kernel pendek diukur.'),
  ('p',
-  '**Rekomendasi.** H1 diterima untuk ketiga kernel, dengan titik impas yang sangat berbeda: 10^{4} < N^{*} < 10^{5} untuk FFT 1-D, 10^{5} < N^{*} < 10^{6} untuk korelasi, dan N^{*} > 10^{7} untuk '
+  '**Rekomendasi.** Pada pengukuran utama (transfer pageable), H1 diterima untuk ketiga kernel, dengan titik impas yang sangat berbeda: 10^{4} < N^{*} < 10^{5} untuk FFT 1-D, 10^{5} < N^{*} < 10^{6} untuk korelasi, dan N^{*} > 10^{7} untuk '
   'STFT. Sebelum memindahkan FFT ke GPU, sinyal sebaiknya dipecah dulu menjadi frame di CPU, karena cara ini memberi percepatan 4,3× tanpa biaya transfer. Untuk FFT 1-D, percepatan GPU dibatasi oleh '
-  'transfer; memori pinned, tumpang-tindih transfer dan komputasi lewat CUDA stream, atau menjaga data tetap di GPU antartahap, seperti pada rantai penerima FM Gunther dkk. [@GUN], akan menggeser '
-  'N^{*} ke bawah. Untuk korelasi, GPU layak mulai N ≈ 10^{6}, dan bila galat sedikit lebih besar masih dapat diterima, akumulasi FP32 dapat mempercepat kernel lebih jauh.'),
+  'transfer; memori pinned (Bab III-I), tumpang-tindih transfer dan komputasi lewat CUDA stream, atau menjaga data tetap di GPU antartahap, seperti pada rantai penerima FM Gunther dkk. [@GUN], dapat menggeser '
+  'N^{*} ke bawah. Untuk korelasi, GPU layak mulai N ≈ 10^{6} pada sesi ini (lebih awal pada clock tinggi, Bab III-I), dan bila galat sedikit lebih besar masih dapat diterima, akumulasi FP32 dapat mempercepat kernel lebih jauh.'),
  ('h2', 'Kapan Paralelisme Tidak Menguntungkan (H3)'),
  ('gambar', 'waktu_corr'),
  ('ai', '**Keterangan AI.** Grafik dibuat oleh skrip make_figures.py (ditulis dengan bantuan AI) dari CSV kelompok; AI tidak membuat atau mengubah datanya.'),
@@ -515,6 +517,17 @@ ISI = [('h1', 'Pendahuluan'),
   'sintetis tanpa pola yang konsisten, sehingga waktu CPU hanya dibandingkan di dalam sesi yang sama. **Rekomendasi.** Kebenaran kernel dan waktu kernel GPU tidak bergantung pada data sintetis. Urutan implementasi CPU '
   'pada N = 10^{5} berbeda dari aliran sintetis; karena waktu CPU RadioML diukur di sesi lain, perbedaan ini belum dapat dipisahkan dari variasi '
   'antarsesi, sehingga perbandingan waktu CPU sebaiknya selalu dilakukan dalam satu sesi pengukuran.'),
+ ('h2', 'Pinned vs Pageable'),
+ ('p', 'Sebagai eksperimen pengganti Iso-Core, karena Topik A tidak memakai klaster, pengaruh memori host pinned (`cupyx.empty_pinned`) terhadap pageable (array NumPy biasa) diuji di sesi Colab tersendiri. Uji pertama (280 run, FFT saja) tidak stabil: pada N = 10^{6}, run total pinned terbagi menjadi lima run ±1,64 ms, empat run 2,32–2,35 ms, dan satu run 4,28 ms, median total pageable (7,59 ms) 2,1× sesi utama, dan clock SM tercatat hanya 585 MHz di semua N ≤ 10^{6}. Karena itu uji diulang dengan protokol yang diperbaiki (`notebooks/uji_pinned_v2.py`): urutan skenario diacak di setiap putaran, 30 run per skenario, GPU diberi beban ±5 ms sebelum setiap run, clock dicatat sesudah setiap run, dan STFT serta korelasi ikut diuji. Angka berikut berasal dari uji kedua (2.160 run); data uji pertama tetap disimpan di `results/pinned/`. Kebenaran dicek pada run pertama dan terakhir setiap skenario GPU, dan semua 136 pemeriksaan lolos dengan galat relatif maksimum 2,9 × 10^{−7}.'),
+ ('tabel', 'pin'),
+ ('ai', '**Keterangan AI.** Angka dihitung dari CSV kelompok oleh skrip yang ditulis dengan bantuan AI dan dicek dengan cek_angka.py; tata letak tabel disusun oleh AI.'),
+ ('p', '**Pola.** Pinned lebih cepat dari pageable untuk ketiga kernel di semua N (Tabel [$pin]). Tanpa biaya salin percepatannya 1,3–3,6× untuk FFT 1-D, 1,4–3,9× untuk STFT, dan 1,2–1,3× untuk korelasi; dengan biaya salin menjadi 1,2–1,8×, 1,2–1,8×, dan 1,1–1,2×. Dibandingkan CPU tercepat (Gambar [#pinned]), titik impas FFT 1-D tetap di 10^{4} < N^{*} < 10^{5}. Untuk STFT, GPU dengan pageable tetap kalah di semua N, tetapi dengan pinned 2,05× dan 2,25× lebih cepat dari CPU di N = 10^{6} dan 10^{7}, sehingga 10^{5} < N^{*} < 10^{6}; bila data harus disalin dulu, keduanya praktis setara (1,03× dan 1,05×). Untuk korelasi, GPU sudah lebih cepat di semua N bahkan dengan pageable (1,21–2,22×), sehingga titik impasnya, bila ada, berada di bawah 10^{4}.'),
+ ('gambar', 'pinned'),
+ ('ai', '**Keterangan AI.** Grafik dibuat oleh skrip analisis_pinned.py (ditulis dengan bantuan AI) dari CSV kelompok; AI tidak membuat atau mengubah datanya.'),
+ ('p', '**Penyebab.** Untuk H2D, selisihnya terutama biaya salin di host. CuPy 14.0.1 menyalin array biasa ke buffer pinned internal sebelum mengirimnya, sedangkan array yang sudah pinned langsung dikirim. Pada N = 10^{7}, H2D pinned (6,66 ms) ditambah biaya salin (15,2 ms) memang hampir sama dengan H2D pageable (21,5 ms). Untuk D2H di N = 10^{7}, waktunya 30,5 ms bila array hasil selalu baru, 18,1 ms bila array pageable dipakai ulang, dan 6,14 ms dengan pinned; jadi 51% selisihnya berasal dari pembuatan array baru, bukan dari jenis memori. Pada N ≤ 10^{6}, pemakaian ulang array hampir tidak berpengaruh (1,01–1,07×). Pergeseran korelasi tidak berasal dari pinned, melainkan paling mungkin dari clock: di N = 10^{5}, total pageable turun dari 3,83 ms di sesi utama menjadi 1,67 ms (2,3×), sejalan dengan clock SM yang naik dari 705–735 MHz menjadi 1530–1590 MHz.'),
+ ('p', '**Hasil yang perlu dibaca hati-hati.** Pertama, 43 dari 2.160 run lebih lama dari 1,5× median skenarionya, dan di N = 10^{7} keenamnya terjadi pada putaran pertama (misalnya 292,6 ms untuk satu run korelasi dengan median 155,5 ms). Semua run tetap dipakai; median dipilih karena tidak peka terhadap pencilan. Kedua, dua run STFT di N = 10^{7} masih tercatat pada clock 585 MHz. Ketiga, biaya salin di N = 10^{6} (1,37 ms) dua kali uji pertama (0,66 ms), kemungkinan karena urutan acak membuat data tidak lagi berada di cache. Keempat, waktu CPU berasal dari mesin dan sesi lain, sehingga selisih 3–5% pada STFT dengan salin tidak dapat dianggap keunggulan GPU.'),
+ ('p', '**Rekomendasi.** Tulis data langsung ke buffer pinned sejak akuisisi dan pakai ulang buffer hasil. Dengan cara itu, STFT panjang (N ≥ 10^{6}) layak dipindahkan ke GPU; bila data berada di array biasa, STFT tetap lebih baik di CPU atau setara. Bila pinned tidak dapat dipakai, pemakaian ulang array hasil saja sudah menurunkan total FFT 1-D di N = 10^{7} dari 54,5 menjadi 42,3 ms. Clock GPU harus dilaporkan dan dinaikkan sebelum pengukuran, karena kernel pendek pada clock rendah dapat menggeser titik impas.'),
+ ('ai', '**Keterangan AI.** Teks subbab ini didrafkan dan protokol uji kedua dirancang oleh AI (Claude); penjelasan jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1. Pengukuran dijalankan kelompok di Google Colab.'),
  ('h2', 'Stabilitas Pengukuran'),
  ('p',
   'Sebagian besar skenario memiliki simpangan baku yang kecil relatif terhadap mediannya, tetapi beberapa titik perlu dibaca hati-hati. Pertama, korelasi CPU p = 4 di N = 10^{5} dan 10^{6} memuat '
@@ -524,30 +537,30 @@ ISI = [('h1', 'Pendahuluan'),
   'skenario GPU memuat satu run pencilan, misalnya kernel FFT N = 10^{5} (0,260 ms di antara run ±0,056 ms). Pencilan tunggal ini tidak menggeser kesimpulan, tetapi simpangan bakunya dilaporkan apa '
   'adanya. Uji cpu/wall di Bab II-F juga penting bagi validitas: tanpa uji itu, ketiadaan speedup `scipy.fft` tidak dapat dibedakan dari kesalahan konfigurasi.'),
  ('ai',
-  '**Keterangan AI.** Teks pembahasan Bab III (subbab A–I) didrafkan oleh AI (Claude) dari hasil pengukuran kelompok. Tidak ada data dari AI: setiap angka diambil dari CSV kelompok dan dicek '
+  '**Keterangan AI.** Teks pembahasan Bab III (subbab A–J) didrafkan oleh AI (Claude) dari hasil pengukuran kelompok. Tidak ada data dari AI: setiap angka diambil dari CSV kelompok dan dicek '
   'otomatis dengan cek_angka.py.'),
  ('h1', 'Kesimpulan dan Keterbatasan'),
  ('p',
   '**Jawaban hipotesis.** H1 diterima untuk ketiga kernel dengan titik impas yang berbeda: 10^{4} < N^{*} < 10^{5} untuk FFT 1-D, 10^{5} < N^{*} < 10^{6} untuk matched filter, dan N^{*} > 10^{7} '
   'untuk STFT ter-batch, yang di CPU tetap 1,7–10,4× lebih cepat dari GPU. H2 tidak dapat diuji di mesin CPU kami karena tidak satu pun mekanisme paralelisasi FFT menghasilkan percepatan. H3 '
   'diterima untuk N ≥ 10^{6}, di mana model Amdahl–Karp–Flatt memprediksi 14–33 thread untuk menyamai korelasi berbasis FFT sekuensial, dan ditolak untuk N ≤ 10^{5}, di mana paralelisme menyusul '
-  'pada p ≥ 4–8. Kesimpulan H3 bergantung pada mode daya: dengan energy saver aktif, paralelisme tampak menyusul di N ≥ 10^{5}.'),
+  'pada p ≥ 4–8. Titik impas itu bukan sifat kernel semata: dengan memori pinned, N^{*} STFT turun ke antara 10^{5} dan 10^{6}, dan pada clock GPU tinggi korelasi di GPU sudah lebih cepat mulai N = 10^{4} (Bab III-I). Kesimpulan H3 bergantung pada mode daya: dengan energy saver aktif, paralelisme tampak menyusul di N ≥ 10^{5}.'),
  ('p',
   '**Rekomendasi arsitektural.** Pertama, untuk analisis spektrum, proses sinyal sebagai frame-frame pendek (STFT) di CPU lebih dulu: cara ini 4,3× lebih cepat dari satu FFT panjang dan, dalam '
-  'rentang uji, tetap lebih cepat dari GPU. Bila satu FFT panjang memang dibutuhkan, GPU lebih cepat mulai N ≈ 10^{5}, tetapi selama data harus bolak-balik lewat memori pageable, percepatannya '
-  'terbatas ±2–3×. Kedua, untuk matched filter, pilih algoritma berbasis FFT lebih dulu; paralelisasi algoritma direct hanya layak untuk sinyal pendek (N ≤ 10^{5}), dan GPU layak mulai N ≈ 10^{6}. '
+  'rentang uji, tetap lebih cepat dari GPU selama transfernya pageable; bila data dapat ditulis langsung ke buffer pinned, STFT di GPU lebih cepat mulai N ≈ 10^{6}. Bila satu FFT panjang memang dibutuhkan, GPU lebih cepat mulai N ≈ 10^{5}, tetapi selama data harus bolak-balik lewat memori pageable, percepatannya '
+  'terbatas ±2–3×; dengan pinned tanpa salin, percepatannya 2,8–8,8×. Kedua, untuk matched filter, pilih algoritma berbasis FFT lebih dulu; paralelisasi algoritma direct hanya layak untuk sinyal pendek (N ≤ 10^{5}), dan GPU layak mulai N ≈ 10^{6}, atau lebih awal bila clock-nya sudah tinggi. '
   'Ketiga, sebelum mempercayai angka speedup, verifikasi bahwa paralelisme benar-benar terjadi melalui rasio cpu/wall, dan laporkan serta samakan mode daya mesin, karena keduanya dapat mengubah '
   'kesimpulan.'),
  ('p',
-  '**Keterbatasan.** Pengukuran CPU dan GPU dilakukan di mesin berbeda (laptop Windows dan Google Colab), sehingga perbedaan sistem operasi dan bus ikut memengaruhi hasil. Transfer GPU memakai '
-  'memori pageable; dengan memori pinned, N^{*} kemungkinan lebih kecil. T4 di Colab dipakai bersama pengguna lain dan clock-nya tidak dikendalikan; nvidia-smi mencatat clock SM 585–1590 MHz selama '
+  '**Keterbatasan.** Pengukuran CPU dan GPU dilakukan di mesin berbeda (laptop Windows dan Google Colab), sehingga perbedaan sistem operasi dan bus ikut memengaruhi hasil. Pengukuran GPU utama memakai '
+  'memori pageable dan sebagian berjalan pada clock rendah, sehingga titik impas STFT dan korelasinya berlaku untuk kondisi itu; uji pinned membandingkan GPU dengan waktu CPU dari sesi lain. T4 di Colab dipakai bersama pengguna lain dan clock-nya tidak dikendalikan; nvidia-smi mencatat clock SM 585–1590 MHz selama '
   'pengukuran, sehingga kernel pendek dapat terukur pada clock rendah. Sinyal utama sintetis; frame RadioML 2016.10A hanya dipakai sebagai rangkaian untuk benchmark korelasi, tangkapan SDR nyata '
   'belum diuji, waktu CPU RadioML diukur dalam sesi berbeda dari pengukuran utama, dan hash berkas frame sintetis berbeda antara kedua mesin, meski aliran kontinu yang dipakai benchmark identik. '
   'Penyebab tidak adanya scaling `scipy.fft` di mesin CPU kami belum teridentifikasi; uji empat konfigurasi hanya menyingkirkan penguncian thread sebagai penyebabnya. Mode daya pada pengukuran '
   'pembanding (energy saver) dibaca setelah pengukuran, bukan direkam otomatis. psutil di Windows tidak melaporkan clock boost sebenarnya, sehingga efek boost dan ada tidaknya thermal throttling '
   'tidak dapat dipastikan. Mesin CPU menjalankan Windows tanpa WSL2, berbeda dari lingkungan Linux yang disarankan.'),
  ('p',
-  '**Pekerjaan lanjutan.** Memori pinned dan tumpang-tindih transfer–komputasi lewat CUDA stream; batch banyak frame per transfer di GPU; korelasi berbasis FFT di GPU; akumulasi FP32 beserta '
+  '**Pekerjaan lanjutan.** Pengukuran ulang hasil utama pada clock GPU tinggi; tumpang-tindih transfer–komputasi lewat CUDA stream; batch banyak frame per transfer di GPU; korelasi berbasis FFT di GPU; akumulasi FP32 beserta '
   'analisis galatnya; pengujian H2 di mesin tempat `workers=p` scaling; dan sinyal SDR nyata.'),
  ('ai', '**Keterangan AI.** Teks Bab IV didrafkan oleh AI (Claude) dari hasil Bab III.'),
  ('h5', 'Pernyataan Penggunaan AI'),

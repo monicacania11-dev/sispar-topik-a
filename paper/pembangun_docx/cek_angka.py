@@ -348,6 +348,86 @@ if "rml" in K.TABEL:
         r_s = (rcm / utama.reindex(rcm.index)).dropna()
         cek_frasa(PRM, "berkisar 0,7–1,9×", "0,7", r_s.min()); cek_frasa(PRM, "berkisar 0,7–1,9×", "1,9", r_s.max())
 
+# --- Pinned vs pageable (results/pinned/): uji pertama (v1) dan uji kedua (v2, dipakai di tabel)
+if "pin" in K.TABEL:
+    pp = AKAR / "results" / "pinned"                       # berkas dikunci ke run yang dikutip paper
+    f1, fk, f2 = (pp / x for x in ("gpu_pinned_20261225T123359Z.csv", "pinned_kondisi_20261225T123359Z.csv",
+                                   "gpu_pinned_v2_20261225T125206Z.csv"))
+    if not (f1.exists() and fk.exists() and f2.exists()):
+        gagal.append("pinned: CSV di results/pinned/ tidak lengkap")
+    else:
+        v1, vk, v2 = pd.read_csv(f1), pd.read_csv(fk), pd.read_csv(f2)
+        M1 = lambda i, n: v1[(v1.impl == i) & (v1.n == n)].waktu_s.median() * 1e3
+        m2 = v2.groupby(["kernel", "impl", "n"]).waktu_s.median() * 1e3
+        X = lambda k, i, n: m2[(k, i, n)]
+        UK = (10**4, 10**5, 10**6, 10**7)
+        C = lambda k, n: BE(k, n).cpu_terbaik_ms
+        rs = lambda k, i: [X(k, "total_pageable", n) / X(k, "total_" + i, n) for n in UK]
+        cg = lambda k, i, n: C(k, n) / X(k, "total_" + i, n)
+        for b in K.TABEL["pin"]["isi"]:
+            k_aktif = {"FFT 1-D": "fft", "STFT": "stft", "Korelasi": "corr"}.get(b[0], k_aktif); n = N(b[1])
+            cocok(f"pin {k_aktif} N={n} cpu", b[2], [C(k_aktif, n)])
+            for q, a in enumerate(["pageable", "pageable_ulang", "pinned", "pinned_salin"]):
+                cocok(f"pin {k_aktif} N={n} {a}", b[3 + q], [X(k_aktif, "total_" + a, n)])
+        ck2 = v2.lolos_kebenaran.dropna()
+        if not (v1.lolos_kebenaran.all() and (ck2.astype(str) == "True").all()):
+            gagal.append("pinned: ada run yang gagal kriteria kebenaran")
+        if not all(cg("stft", "pageable", n) < 1 for n in UK) or cg("stft", "pinned", 10**5) >= 1:
+            gagal.append("pinned: klaim titik impas STFT tidak sesuai CSV")
+        if any(cg("fft", i, 10**4) >= 1 or cg("fft", i, 10**5) <= 1 for i in ("pageable", "pinned", "pinned_salin")):
+            gagal.append("pinned: klaim titik impas FFT tidak sesuai CSV")
+        med2 = v2.groupby(["kernel", "impl", "n"]).waktu_s.transform("median")
+        out = v2[v2.waktu_s > 1.5 * med2]; o7 = out[out.n == 10**7]
+        if len(o7) != 6 or (o7.run_id != 0).any():
+            gagal.append("pinned: klaim pencilan putaran pertama tidak sesuai CSV")
+        l58 = v2[v2.clock_sm_mhz == 585]
+        if len(l58) != 2 or set(zip(l58.kernel, l58.n)) != {("stft", 10**7)}:
+            gagal.append("pinned: klaim dua run 585 MHz tidak sesuai CSV")
+        P6 = np.sort(v1[(v1.impl == "total_pinned") & (v1.n == 10**6)].waktu_s.values) * 1e3
+        cl2 = v2[(v2.kernel == "corr") & (v2.impl == "total_pageable") & (v2.n == 10**5)].clock_sm_mhz
+        cl1 = kd[(kd.kernel == "corr") & (kd.n == 10**5)].clock_sm_mhz
+        ul = [X("fft", "d2h_pageable", n) / X("fft", "d2h_pageable_ulang", n) for n in UK[:3]]
+        D7 = [X("fft", i, 10**7) for i in ("d2h_pageable", "d2h_pageable_ulang", "d2h_pinned")]
+        A0, A1, A2 = "Sebagai eksperimen pengganti", "**Pola.** Pinned lebih cepat", "**Penyebab.** Untuk H2D"
+        A3, A4 = "**Hasil yang perlu dibaca", "**Rekomendasi.** Tulis data"
+        fp, sp_, cp_ = rs("fft", "pinned"), rs("stft", "pinned"), rs("corr", "pinned")
+        fs, ss, cs = rs("fft", "pinned_salin"), rs("stft", "pinned_salin"), rs("corr", "pinned_salin")
+        c_pg = [cg("corr", "pageable", n) for n in UK]
+        f_pin = [cg("fft", "pinned", n) for n in UK[1:]]
+        S1 = "dengan biaya salin menjadi 1,2–1,8×, 1,2–1,8×, dan 1,1–1,2×"
+        for a, f_, x in [
+            (A0, "(280 run, FFT saja)", ["280", len(v1)]), (A0, "lima run ±1,64 ms", ["1,64", P6[0], "1,64", P6[4]]),
+            (A0, "empat run 2,32–2,35 ms", ["2,32", P6[5], "2,35", P6[8]]), (A0, "satu run 4,28 ms", ["4,28", P6[9]]),
+            (A0, "pageable (7,59 ms) 2,1×", ["7,59", M1("total_pageable", 10**6), "2,1", M1("total_pageable", 10**6) / GM("fft", "gpu_total", 10**6)]),
+            (A0, "hanya 585 MHz", ["585", vk[vk.n <= 10**6].clock_sm_mhz.min(), "585", vk[vk.n <= 10**6].clock_sm_mhz.max()]),
+            (A0, "30 run per skenario", ["30", v2.groupby(["kernel", "impl", "n"]).size().min(), "30", v2.groupby(["kernel", "impl", "n"]).size().max()]),
+            (A0, "(2.160 run)", ["2160", len(v2)]), (A0, "semua 136 pemeriksaan", ["136", len(ck2)]),
+            (A0, "maksimum 2,9 ×", ["2,9", v2.rel_err.max() * 1e7]),
+            (A1, "1,3–3,6× untuk FFT", ["1,3", min(fp), "3,6", max(fp)]), (A1, "1,4–3,9× untuk STFT", ["1,4", min(sp_), "3,9", max(sp_)]),
+            (A1, "1,2–1,3× untuk korelasi", ["1,2", min(cp_), "1,3", max(cp_)]),
+            (A1, S1, ["1,2", min(fs), "1,8", max(fs), "1,2", min(ss), "1,8", max(ss), "1,1", min(cs), "1,2", max(cs)]),
+            (A1, "pinned 2,05× dan 2,25×", ["2,05", cg("stft", "pinned", 10**6), "2,25", cg("stft", "pinned", 10**7)]),
+            (A1, "(1,03× dan 1,05×)", ["1,03", cg("stft", "pinned_salin", 10**6), "1,05", cg("stft", "pinned_salin", 10**7)]),
+            (A1, "(1,21–2,22×)", ["1,21", min(c_pg), "2,22", max(c_pg)]),
+            (A2, "pinned (6,66 ms)", ["6,66", X("fft", "h2d_pinned", 10**7)]), (A2, "salin (15,2 ms)", ["15,2", X("fft", "salin_ke_pinned", 10**7)]),
+            (A2, "pageable (21,5 ms)", ["21,5", X("fft", "h2d_pageable", 10**7)]),
+            (A2, "waktunya 30,5 ms", ["30,5", D7[0]]), (A2, "18,1 ms bila", ["18,1", D7[1]]), (A2, "6,14 ms dengan", ["6,14", D7[2]]),
+            (A2, "jadi 51% selisihnya", ["51", (D7[0] - D7[1]) / (D7[0] - D7[2]) * 100]),
+            (A2, "(1,01–1,07×)", ["1,01", min(ul), "1,07", max(ul)]),
+            (A2, "dari 3,83 ms", ["3,83", GM("corr", "gpu_total", 10**5)]), (A2, "menjadi 1,67 ms (2,3×)", ["1,67", X("corr", "total_pageable", 10**5), "2,3", GM("corr", "gpu_total", 10**5) / X("corr", "total_pageable", 10**5)]),
+            (A2, "705–735 MHz", ["705", cl1.min(), "735", cl1.max()]), (A2, "1530–1590 MHz", ["1530", cl2.min(), "1590", cl2.max()]),
+            (A3, "43 dari 2.160", ["43", len(out)]), (A3, "292,6 ms", ["292,6", v2[v2.kernel == "corr"].waktu_s.max() * 1e3]),
+            (A3, "median 155,5 ms", ["155,5", X("corr", "total_pageable_ulang", 10**7)]),
+            (A3, "(1,37 ms) dua kali", ["1,37", X("fft", "salin_ke_pinned", 10**6), "2", X("fft", "salin_ke_pinned", 10**6) / M1("salin_ke_pinned", 10**6)]),
+            (A3, "pertama (0,66 ms)", ["0,66", M1("salin_ke_pinned", 10**6)]),
+            (A3, "selisih 3–5%", ["3", (cg("stft", "pinned_salin", 10**6) - 1) * 100, "5", (cg("stft", "pinned_salin", 10**7) - 1) * 100]),
+            (A4, "dari 54,5 menjadi 42,3 ms", ["54,5", X("fft", "total_pageable", 10**7), "42,3", X("fft", "total_pageable_ulang", 10**7)]),
+            ("**Rekomendasi arsitektural.**", "percepatannya 2,8–8,8×", ["2,8", min(f_pin), "8,8", max(f_pin)]),
+            ("Setiap run dicatat", "serta 280 dan 2.160 run", ["280", len(v1), "2160", len(v2)]),
+        ]:
+            for t_, v_ in zip(x[::2], x[1::2]):
+                cek_frasa(a, f_, t_, v_)
+
 # --- Lingkungan
 v = cpu.iloc[0]
 for kata in (v.numpy, v.scipy, v.numba, v.python, str(int(v.core_fisik)), str(int(v.core_logis))):
