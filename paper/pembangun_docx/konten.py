@@ -647,9 +647,9 @@ ISI = [('h1', 'Pendahuluan'),
  ('h5', 'Pernyataan Penggunaan AI'),
  ('p',
   'Alat AI (Claude) dipakai untuk menyusun kerangka repositori, menulis harness pengukuran, uji kebenaran, notebook Colab, dan skrip grafik, menyusun draf teks paper, serta menyunting bahasa. '
-  'Keterangan di bawah abstrak dan di setiap bab menyebutkan isi yang dibuat dengan bantuan AI. Tabel dan grafik hasil dibuat dari data kelompok dengan skrip yang ditulis dengan bantuan AI; rincian '
-  'per berkas ada di `AI_USAGE.md` pada repositori. Seluruh angka hasil eksperimen berasal dari log CSV yang dibangkitkan di mesin kelompok dan diverifikasi ulang terhadap log tersebut; tidak ada '
-  'angka yang dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami dan mampu menjelaskan seluruh kode dan hasil.')]
+  'Keterangan di bawah abstrak dan di setiap bab menyebutkan isi yang dibuat dengan bantuan AI. Data pada semua tabel dan grafik hasil adalah data asli dari pengukuran kelompok. Rincian per berkas '
+  'ada di `AI_USAGE.md` pada repositori. Seluruh angka hasil eksperimen berasal dari log CSV yang dibangkitkan di mesin kelompok dan diverifikasi ulang terhadap log tersebut; tidak ada angka yang '
+  'dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami dan mampu menjelaskan seluruh kode dan hasil.')]
 
 KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
                'def _korelasi_prange(x, hc, out_len, m):',
