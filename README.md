@@ -10,6 +10,22 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 | **Topik** | A — FFT & matched filter pada sinyal I/Q `complex64` hingga 10⁷ sampel |
 | **Arsitektur** | Single-node multi-core + GPU (Google Colab T4); pengukuran CPU direplikasi di laptop kedua |
 
+## Mulai dari sini
+
+| Yang dicari | Berkas |
+|---|---|
+| Paper (IEEE, PDF / Word) | [`paper/Paper_IEEE_Topik_A.pdf`](paper/Paper_IEEE_Topik_A.pdf) · [`.docx`](paper/Paper_IEEE_Topik_A.docx) |
+| Slide demo | [`slide/Slide_Demo_Topik_A.pdf`](slide/Slide_Demo_Topik_A.pdf) · [`.pptx`](slide/Slide_Demo_Topik_A.pptx) |
+| Menjalankan semua eksperimen CPU | `python bench/run_all.py` ([bagian 2](#2-reproduksi-dengan-satu-perintah)) |
+| Mengulang di komputer lain | `python bench/run_mesin.py --nama NAMA --mode-daya "..."`, supaya hasilnya tidak bercampur dengan data utama di `results/raw/` |
+| Uji kriteria kebenaran | [`tests/`](tests/) (34 tes) |
+| Log CSV mentah (semua run) | [`results/raw/`](results/raw/) (utama), [`results/antar_mesin/`](results/antar_mesin/) (laptop 2), sisanya di [bagian 3](#3-struktur-repositori) |
+| Tabel dan grafik | [`results/tables/`](results/tables/) · [`results/figures/`](results/figures/) |
+| Notebook GPU (Colab T4) | [`notebooks/`](notebooks/) |
+| Spesifikasi mesin | [bagian 8](#8-lingkungan) |
+| Pengungkapan penggunaan AI | [`AI_USAGE.md`](AI_USAGE.md) |
+| Berkas checkpoint, panduan kerja, lampiran dosen | [`docs/`](docs/) |
+
 ---
 
 ## 1. Pertanyaan riset
@@ -72,7 +88,7 @@ karena `make_figures.py` menggabungkan semua CSV di `results/raw/`. Pakai:
 python bench/run_mesin.py --nama laptop2 --mode-daya "Best performance, energy saver mati"
 ```
 
-Hasilnya masuk ke `results/antar_mesin/`. Langkah lengkap: `PANDUAN_LAPTOP_2.md`.
+Hasilnya masuk ke `results/antar_mesin/`. Langkah lengkap: `docs/PANDUAN_LAPTOP_2.md`.
 
 Uji memori pinned dijalankan di Colab: bagian 9 notebook (uji pertama), lalu
 `notebooks/uji_pinned_v2.py` setelah bagian 1–5 (uji kedua, dipakai di paper).
@@ -102,9 +118,12 @@ results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_
   tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
 notebooks/      colab_gpu_topik_a.ipynb  uji_pinned_v2.py
 data/           download_verified_datasets.py  (skrip dosen; data TIDAK di-commit)
-paper/          Paper_IEEE_Topik_A.docx, DESIGN_BRIEF.md, KERANGKA_PAPER_IEEE.md
+paper/          Paper_IEEE_Topik_A.docx  .pdf
   pembangun_docx/       skrip pembangun paper + cek_angka.py
 slide/          Slide_Demo_Topik_A.pptx  .pdf
+docs/           PANDUAN_GPU_ULANG.md  PANDUAN_LAPTOP_2.md  JALANKAN_DI_WINDOWS.txt
+  checkpoint/   Design Brief (Checkpoint 1), Bab II (Checkpoint 2), kerangka paper
+  dari_dosen/   lampiran dari dosen: cara menjalankan paket data, cheat sheet klaster
 AI_USAGE.md     rincian bantuan AI per berkas
 pyproject.toml  uv.lock  requirements.txt  requirements.lock
 ```
@@ -133,7 +152,7 @@ dalam mesin Colab.
 
 ## 4. Dataset
 
-Dibangkitkan oleh skrip dosen `download_verified_datasets.py` v2.0.0, **seed 2026**.
+Dibangkitkan oleh skrip dosen `data/download_verified_datasets.py` v2.0.0, **seed 2026**.
 Data utama Topik A **sintetis dan offline** — tidak butuh internet. Uji tambahan
 (paper Bab III-H) memakai frame asli DeepSig RadioML 2016.10A (CC BY-NC-SA 4.0),
 yang tidak di-commit; hanya CSV hasilnya yang ada di `results/radioml/`.

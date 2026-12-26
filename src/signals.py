@@ -30,8 +30,8 @@ def load_manifest(data_dir: Path | None = None) -> dict:
     if not p.is_file():
         raise FileNotFoundError(
             f"Manifest tidak ditemukan: {p}\n"
-            "Jalankan dulu: python download_verified_datasets.py freeze --topik A\n"
-            "lalu           python download_verified_datasets.py verify --topik A"
+            "Jalankan dulu: python data/download_verified_datasets.py freeze --topik A --out verified\n"
+            "lalu           python data/download_verified_datasets.py verify --topik A --out verified"
         )
     return json.loads(p.read_text(encoding="utf-8"))
 

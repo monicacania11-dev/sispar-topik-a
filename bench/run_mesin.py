@@ -104,8 +104,10 @@ def main() -> None:
     try:
         if not STREAM.is_file():
             langkah("1. Membangkitkan data (seed 2026)",
-                    ["download_verified_datasets.py", "freeze", "--topik", "A"])
-        langkah("2. Verifikasi data", ["download_verified_datasets.py", "verify", "--topik", "A"])
+                    ["data/download_verified_datasets.py", "freeze", "--topik", "A",
+                     "--out", "verified"])
+        langkah("2. Verifikasi data", ["data/download_verified_datasets.py", "verify", "--topik", "A",
+             "--out", "verified"])
         info["sha256_stream"] = sha256(STREAM)
         info["stream_sama_dengan_acuan"] = info["sha256_stream"] == SHA_ACUAN
         print(f"\n  SHA-256 aliran: {info['sha256_stream']}")

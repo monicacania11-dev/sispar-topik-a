@@ -39,7 +39,7 @@ Yang berubah di notebook versi 2:
 2. Pilih **Runtime → Change runtime type → T4 GPU → Save**.
 3. Jalankan sel satu per satu dari atas (klik sel, tekan **Shift + Enter**):
    - Bagian 1: cek GPU. Pastikan tertulis **Tesla T4**.
-   - Bagian 2: klik **Choose Files**, pilih `download_verified_datasets.py` (akar folder proyek)
+   - Bagian 2: klik **Choose Files**, pilih `data/download_verified_datasets.py`
      dan `verified\topik_a\dataset_manifest.json`.
    - Bagian 3: harus muncul **BIT-IDENTIK**.
    - Bagian 4, 5: harus muncul **LOLOS** pada uji kernel korelasi.
@@ -145,7 +145,7 @@ perintah itu menghapus lalu membangun ulang seluruh folder `topik_a`, termasuk b
 5. Pastikan data sintetis dan tes tetap utuh:
 
 ```
-python download_verified_datasets.py verify --topik A
+python data/download_verified_datasets.py verify --topik A --out verified
 ```
 
 ```

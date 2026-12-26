@@ -29,7 +29,7 @@ LANGKAH CEPAT DI WINDOWS (PowerShell)
 
 5) Bagian GPU: buka notebooks/colab_gpu_topik_a.ipynb di Google Colab,
    Runtime > Change runtime type > T4 GPU. Unggah:
-     - download_verified_datasets.py
+     - data/download_verified_datasets.py
      - verified/topik_a/dataset_manifest.json
    Jalankan semua sel, unduh CSV-nya.
 

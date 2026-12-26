@@ -22,7 +22,7 @@ Simpan `pembaruan_laptop2.zip` di Downloads, lalu di PowerShell:
 ```
 cd "C:\Users\hp\Downloads\PROJECT PEMPAR\sispar-topik-a"
 Expand-Archive -Path "C:\Users\hp\Downloads\pembaruan_laptop2.zip" -DestinationPath . -Force
-git add PANDUAN_LAPTOP_2.md bench/run_mesin.py results/bandingkan_mesin.py
+git add docs/PANDUAN_LAPTOP_2.md bench/run_mesin.py results/bandingkan_mesin.py
 git commit -m "Tambah skrip pengukuran laptop kedua"
 git push
 ```
@@ -126,18 +126,3 @@ Compress-Archive -Path results\antar_mesin, results\tables\mesin_*.csv, results\
 Untuk pengaruh **perangkat keras**, bandingkan `laptop1_windows` dengan `laptop2_windows`.
 Untuk pengaruh **sistem operasi**, bandingkan `laptop2_windows` dengan `laptop2_wsl2`.
 Jangan membandingkan laptop 1 Windows langsung dengan laptop 2 WSL2: dua hal berubah sekaligus.
-
-## 7. Yang berubah di paper
-
-1. **Tabel II:** tambah kolom laptop 2 (isi dari `info_mesin_*.json`).
-2. **Bab II-A dan II-E:** laptop 1 tetap mesin utama; laptop 2 mesin replikasi; jumlah run diperbarui.
-3. **Bab III:** subbab baru "Replikasi di Laptop Kedua" dengan `fig_antar_mesin.png`.
-4. **Bab III-B dan Keterbatasan:** kalimat "penyebabnya belum teridentifikasi" untuk `scipy.fft` diganti, misalnya:
-
-   > Penyebabnya ada pada paket SciPy untuk Windows. Berkas `scipy/fft/_duccfft/meson.build` pada SciPy 1.18.1
-   > mengaktifkan `DUCC0_NO_LOWLEVEL_THREADING` bila pustaka dikompilasi dengan MinGW GCC di Windows, dan paket
-   > Windows x64 yang kami pakai memang dibangun dengan GCC. Akibatnya argumen `workers=p` diterima tetapi tidak membagi pekerjaan.
-
-   Rujukan: kode sumber SciPy v1.18.1, `github.com/scipy/scipy`.
-5. **Istilah:** SciPy 1.18 memakai **ducc**, bukan lagi pocketfft. Perbaiki sebutan pocketfft di README dan komentar kode.
-6. **README bagian 3a dan 8:** tambah laptop 2.

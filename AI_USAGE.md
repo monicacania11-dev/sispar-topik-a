@@ -30,16 +30,16 @@ Alat: Claude (Anthropic)
 | `notebooks/uji_pinned_v2.py` | Protokol dan kode uji pinned kedua dirancang dan ditulis AI; dijalankan kelompok di Colab | Tidak diubah sendiri |
 | `results/make_figures.py`, `analisis_lanjut.py`, `fig_mode_daya.py` | Skrip tabel dan grafik ditulis dengan bantuan AI | Tidak diubah sendiri |
 | `results/analisis_pinned.py` | Skrip tabel dan grafik uji pinned ditulis AI | Tidak diubah sendiri |
-| `bench/run_mesin.py`, `results/bandingkan_mesin.py`, `PANDUAN_LAPTOP_2.md` | Rancangan replikasi, skrip, dan panduan ditulis AI; dijalankan kelompok di laptop kedua | Tidak diubah sendiri |
+| `bench/run_mesin.py`, `results/bandingkan_mesin.py`, `docs/PANDUAN_LAPTOP_2.md` | Rancangan replikasi, skrip, dan panduan ditulis AI; dijalankan kelompok di laptop kedua | Tidak diubah sendiri |
 | `results/**/*.csv` mentah, `gpu_info_*.json`, `results/bukti_tes.txt` | Tidak ada; keluaran skrip di mesin kelompok | Tidak diubah sendiri |
 | `results/tables/`, `results/figures/` | Dibuat oleh skrip di atas dari CSV kelompok | Tidak diubah sendiri |
 | `paper/Paper_IEEE_Topik_A.docx` / `.pdf` | Draf teks, tabel, gambar, dan tata letak; lihat bagian 3 | Tidak diubah sendiri |
 | `paper/pembangun_docx/` | Skrip pembangun paper, diagram arsitektur, dan pengecek angka ditulis AI | Tidak diubah sendiri |
-| `paper/DESIGN_BRIEF.md`, `KERANGKA_PAPER_IEEE.md` | Draf disusun dengan bantuan AI | Tidak diubah sendiri |
-| `paper/Checkpoint2_BabII_Metodologi.pdf` | Draf teks Bab II disusun AI | Tidak diubah sendiri |
+| `docs/checkpoint/DESIGN_BRIEF.md`, `KERANGKA_PAPER_IEEE.md` | Draf disusun dengan bantuan AI | Tidak diubah sendiri |
+| `docs/checkpoint/Checkpoint2_BabII_Metodologi.pdf` | Draf teks Bab II disusun AI | Tidak diubah sendiri |
 | `slide/Slide_Demo_Topik_A.pptx` / `.pdf` | Tata letak dan teks slide disusun AI dari isi paper | Tidak diubah sendiri |
-| `README.md`, `PANDUAN_GPU_ULANG.md`, `AI_USAGE.md` | Teks disusun dengan bantuan AI | Tidak diubah sendiri |
-| `download_verified_datasets.py` (dua salinan) | Bukan buatan kelompok: skrip dari dosen pengampu | – |
+| `README.md`, `AI_USAGE.md`, `docs/PANDUAN_GPU_ULANG.md`, `docs/JALANKAN_DI_WINDOWS.txt` | Teks disusun dengan bantuan AI | Tidak diubah sendiri |
+| `data/download_verified_datasets.py`, `docs/dari_dosen/` | Bukan buatan kelompok: berkas dari dosen pengampu | – |
 
 ## 3. Paper per bab
 

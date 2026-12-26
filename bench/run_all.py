@@ -32,10 +32,12 @@ def main() -> None:
     verified = REPO / "verified" / "topik_a"
     if not verified.is_dir():
         langkah("0. Membangkitkan paket data beku Topik A",
-                [PY, "download_verified_datasets.py", "freeze", "--topik", "A"])
+                [PY, "data/download_verified_datasets.py", "freeze", "--topik", "A",
+                     "--out", "verified"])
 
     langkah("1. Verifikasi integritas data (SHA-256 terhadap manifest)",
-            [PY, "download_verified_datasets.py", "verify", "--topik", "A"])
+            [PY, "data/download_verified_datasets.py", "verify", "--topik", "A",
+             "--out", "verified"])
     langkah("2. Uji kriteria kebenaran",
             [PY, "-m", "pytest", "tests/", "-q"])
     langkah("3. Benchmark CPU (FFT, STFT, matched filter)",
