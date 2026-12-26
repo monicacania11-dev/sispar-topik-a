@@ -708,6 +708,6 @@ KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
                'y[i] = complex<float>((float)acc.real(), (float)acc.imag());'],
               'Badan cp.ElementwiseKernel korelasi GPU. Satu thread CUDA menghitung satu sampel keluaran y[i], sama dengan satu iterasi prange di CPU.')}
 
-PENULIS = [{'nama': 'Monica Cania', 'nim': '2411511003'}, {'nama': 'Aliyah Zahratul Salsa Dira', 'nim': '2411511011'}]
+PENULIS = [{'nama': 'Monica Cania', 'nim': '2411511003', 'prodi': 'Teknik Komputer', 'universitas': 'Universitas Andalas', 'kota': 'Padang', 'email': ''}, {'nama': 'Aliyah Zahratul Salsa Dira', 'nim': '2411511011', 'prodi': 'Teknik Komputer', 'universitas': 'Universitas Andalas', 'kota': 'Padang', 'email': ''}]
 
 AI_ABSTRAK = '**Keterangan AI.** Abstrak didrafkan oleh AI (Claude); angkanya diambil dari CSV kelompok dan dicek dengan cek_angka.py.'

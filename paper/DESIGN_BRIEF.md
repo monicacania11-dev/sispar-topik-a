@@ -1,6 +1,6 @@
 # Design Brief — Topik A
 **Checkpoint 1 (susulan).** Proyek Akhir Sistem Paralel & Komputasi Terdistribusi
-Kelompok: *(isi)* · Anggota: *(isi)* · Tanggal: *(isi)*
+Kelompok: 10 · Anggota: Monica Cania (2411511003), Aliyah Zahratul Salsa Dira (2411511011) · Tanggal: *(isi)*
 
 ## 1. Hipotesis
 

@@ -316,7 +316,9 @@ for k, el in enumerate(blok_penulis, start=1):
     if pn.get("nim"):
         baris.append((f"NIM {pn['nim']}", False))
     baris += [(pn.get("prodi", "[Program Studi]"), True), (pn.get("universitas", "[Universitas]"), True),
-              (pn.get("kota", "[Kota]") + ", Indonesia", False), (pn.get("email", "[email]"), False)]
+              (pn.get("kota", "[Kota]") + ", Indonesia", False)]
+    if pn.get("email", "[email]"):  # email kosong = baris email tidak ditampilkan
+        baris.append((pn.get("email", "[email]"), False))
     isi_ulang(el, baris)
     if k > 1:
         cb = OxmlElement("w:r"); br = OxmlElement("w:br"); br.set(qn("w:type"), "column"); cb.append(br)

@@ -5,8 +5,8 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 
 | | |
 |---|---|
-| **Kelompok** | *(isi nama kelompok)* |
-| **Anggota** | 2411511003 — Monica Cania — *(isi peran)*<br>2411511011 — Aliyah Zahratul Salsa Dira — *(isi peran)* |
+| **Kelompok** | Kelompok 10 — Teknik Komputer, Universitas Andalas |
+| **Anggota** | 2411511003 — Monica Cania — pengukuran di laptop 1<br>2411511011 — Aliyah Zahratul Salsa Dira — pengukuran di laptop 2 (Windows dan WSL2) |
 | **Topik** | A — FFT & matched filter pada sinyal I/Q `complex64` hingga 10⁷ sampel |
 | **Arsitektur** | Single-node multi-core + GPU (Google Colab T4); pengukuran CPU direplikasi di laptop kedua |
 
