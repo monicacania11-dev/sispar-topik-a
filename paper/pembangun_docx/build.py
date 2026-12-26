@@ -184,6 +184,11 @@ def tabel(kunci):
         npr = cat.find(qn("w:pPr")).find(qn("w:numPr"))
         if npr is not None:
             npr.getparent().remove(npr)
+        ppr = cat.find(qn("w:pPr"))
+        for lama in ppr.findall(qn("w:spacing")):
+            ppr.remove(lama)
+        sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "40"); sp.set(qn("w:after"), "140")
+        ppr.find(qn("w:pStyle")).addnext(sp)
         hasil.append(cat)
     else:
         kosong = OxmlElement("w:p"); hasil.append(kosong)
