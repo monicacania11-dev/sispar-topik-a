@@ -385,6 +385,9 @@ for jenis, data in K.ISI:
 
 # referensi dalam urutan sitasi pertama
 blok.append(para("Heading5", "Referensi"))
+_ppr = blok[-1].find(qn("w:pPr"))
+if _ppr.find(qn("w:keepNext")) is None:
+    _ppr.find(qn("w:pStyle")).addnext(OxmlElement("w:keepNext"))
 belum = [k for k in K.REF if k not in urutan_ref]
 assert not belum, f"referensi tidak dikutip: {belum}"
 for k in urutan_ref:

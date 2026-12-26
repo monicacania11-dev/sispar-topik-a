@@ -78,7 +78,7 @@ python results/analisis_pinned.py            # tabel dan grafik uji memori pinne
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 727 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 710 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,

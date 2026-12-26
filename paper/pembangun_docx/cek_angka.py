@@ -258,7 +258,7 @@ st_k = [ANA("stft", n).gpu_kernel_persen for n in (10**4, 10**5, 10**6, 10**7)]
 cek_frasa("Untuk STFT, transfer", "kernel hanya 1,4–12%", "1,4", min(st_k)); cek_frasa("Untuk STFT, transfer", "kernel hanya 1,4–12%", "12", max(st_k))
 cek_frasa("Untuk STFT, transfer", "(50,3 dan 52,7 ms)", "50,3", GM("stft", "gpu_total", 10**7))
 cek_frasa("Untuk STFT, transfer", "(50,3 dan 52,7 ms)", "52,7", GM("fft", "gpu_total", 10**7))
-P93 = "Pertanyaan berikutnya adalah komponen"
+P93 = "Pada ukuran kecil terdapat tiga"
 cek_frasa(P93, "membutuhkan 62,3 ms", "62,3", warm[("fft", 10**4)])
 cek_frasa(P93, "hanya 0,064 ms", "0,064", gm_w[("fft", "gpu_kernel", 10**4)])
 cek_frasa(P93, "angkanya 175 ms", "175", warm[("stft", 10**4)])
@@ -276,22 +276,19 @@ for f_, x in zip(["76% total", "75% di", "78% di", "68% di"], ck):
     cek_frasa(P95, f_, f_.split("%")[0], x)
 cek_frasa(P95, "±89 GFLOP/s", "89", 1.28e9 * 8 / (GM("corr", "gpu_kernel", 10**7) * 1e-3) / 1e9)
 cek_frasa(P95, "dalam 0,116 s", "0,116", GM("corr", "gpu_kernel", 10**7) / 1e3)
-cek_frasa(P95, "kernel korelasi (23,6 ms)", "23,6", gm_w[("corr", "gpu_kernel", 10**6)])
-cek_frasa(P95, "median total (21,4 ms)", "21,4", gm_w[("corr", "gpu_total", 10**6)])
-cek_frasa(P95, "median kernel menjadi 11,7 ms", "11,7", GM("corr", "gpu_kernel", 10**6))
-cek_frasa(P95, "di bawah total 15,0 ms", "15,0", GM("corr", "gpu_total", 10**6))
+cek_frasa("Sebagian besar skenario", "median kernel 11,7 ms", "11,7", GM("corr", "gpu_kernel", 10**6))
 KOND = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_kondisi_*.csv"))
 if KOND:
     kd = pd.read_csv(KOND[-1]); kd = kd[kd.timestamp_utc >= gpu.timestamp_utc.min()]
     kc = kd[(kd.kernel == "corr") & (kd.n == 10**6)]
-    cek_frasa(P95, "clock SM 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
-    cek_frasa(P95, "dan 1590 MHz sesudahnya", "1590", float(kc[kc.saat == "sesudah"].clock_sm_mhz.iloc[0]))
+    cek_frasa("Sebagian besar skenario", "clock SM 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
+    cek_frasa("Sebagian besar skenario", "dan 1590 MHz sesudahnya", "1590", float(kc[kc.saat == "sesudah"].clock_sm_mhz.iloc[0]))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "585", float(kd.clock_sm_mhz.min()))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "1590", float(kd.clock_sm_mhz.max()))
 else:
     gagal.append("prosa: gpu_kondisi_*.csv tidak ditemukan di results/gpu_tambahan/")
 g6 = gpu[(gpu.kernel == "corr") & (gpu.impl == "gpu_kernel") & (gpu.n == 10**6)].sort_values("run_id").waktu_s.values * 1e3
-cek_frasa(P95, "masih 25,2 dan 25,4 ms", "25,2", g6[0]); cek_frasa(P95, "masih 25,2 dan 25,4 ms", "25,4", g6[1])
+cek_frasa("Sebagian besar skenario", "masih 25,2 dan 25,4 ms", "25,2", g6[0]); cek_frasa("Sebagian besar skenario", "masih 25,2 dan 25,4 ms", "25,4", g6[1])
 PS = "Sebagian besar skenario memiliki"
 cek_frasa(PS, "(median 3,99 ms)", "3,99", GM("fft", "gpu_d2h", 10**6))
 cek_frasa(PS, "ujung-ke-ujung (3,67 ms)", "3,67", GM("fft", "gpu_total", 10**6))
@@ -304,14 +301,14 @@ cek_frasa("**Jawaban hipotesis.**", "tetap 1,7–10,4× lebih cepat", "10,4", ma
 MEMG = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_memori_*.csv"))
 if MEMG:
     mg = pd.read_csv(MEMG[-1]).set_index(["kernel", "n"])
-    PG = "Di GPU (bagian 6b notebook)"
-    cek_frasa(PG, "adalah 3,0× ukuran", "3,0", [mg.loc[("fft", n)].pool_per_masukan for n in (10**5, 10**6, 10**7)])
+    PG = "Di GPU, memory pool"
+    cek_frasa(PG, "memegang 3,0× ukuran", "3,0", [mg.loc[("fft", n)].pool_per_masukan for n in (10**5, 10**6, 10**7)])
     cek_frasa(PG, "dan 2,0× untuk STFT", "2,0", [mg.loc[(k_, n)].pool_per_masukan for k_ in ("stft", "corr") for n in (10**5, 10**6, 10**7)])
-    cek_frasa(PG, "memegang 88,9 MB", "88,9", mg.loc[("fft", 10**4)].pool_byte / 1e6)
+    cek_frasa(PG, "yaitu 88,9 MB", "88,9", mg.loc[("fft", 10**4)].pool_byte / 1e6)
     cek_frasa(PG, "masukan 0,08 MB", "0,08", mg.loc[("fft", 10**4)].masukan_byte / 1e6)
-    cek_frasa(PG, "terbesar (240,0 MB", "240,0", mg.loc[("fft", 10**7)].pool_byte / 1e6)
+    cek_frasa(PG, "10^{7} (240,0 MB", "240,0", mg.loc[("fft", 10**7)].pool_byte / 1e6)
     cek_frasa(PG, "hanya 1,5% dari VRAM", "1,5", mg.loc[("fft", 10**7)].pool_byte / mg.loc[("fft", 10**7)].vram_total_byte * 100)
-elif "Di GPU (bagian 6b" in str(K.ISI):
+elif "Di GPU, memory pool" in str(K.ISI):
     gagal.append("memori GPU: results/gpu_tambahan/gpu_memori_*.csv tidak ditemukan")
 
 # --- RadioML (results/radioml/, berkas teratas saja; arsip/ diabaikan)
@@ -389,16 +386,16 @@ if "pin" in K.TABEL:
         ul = [X("fft", "d2h_pageable", n) / X("fft", "d2h_pageable_ulang", n) for n in UK[:3]]
         D7 = [X("fft", i, 10**7) for i in ("d2h_pageable", "d2h_pageable_ulang", "d2h_pinned")]
         A0, A1, A2 = "Sebagai eksperimen pengganti", "**Pola.** Pinned lebih cepat", "**Penyebab.** Untuk H2D"
-        A3, A4 = "**Hasil yang perlu dibaca", "**Rekomendasi.** Tulis data"
+        A3, A4 = "**Batasan.** Sebanyak", "**Rekomendasi.** Data sebaiknya"
         fp, sp_, cp_ = rs("fft", "pinned"), rs("stft", "pinned"), rs("corr", "pinned")
         fs, ss, cs = rs("fft", "pinned_salin"), rs("stft", "pinned_salin"), rs("corr", "pinned_salin")
         c_pg = [cg("corr", "pageable", n) for n in UK]
         f_pin = [cg("fft", "pinned", n) for n in UK[1:]]
         S1 = "dengan biaya salin menjadi 1,2–1,8×, 1,2–1,8×, dan 1,1–1,2×"
         for a, f_, x in [
-            (A0, "(280 run, FFT saja)", ["280", len(v1)]), (A0, "lima run ±1,64 ms", ["1,64", P6[0], "1,64", P6[4]]),
-            (A0, "empat run 2,32–2,35 ms", ["2,32", P6[5], "2,35", P6[8]]), (A0, "satu run 4,28 ms", ["4,28", P6[9]]),
-            (A0, "pageable (7,59 ms) 2,1×", ["7,59", M1("total_pageable", 10**6), "2,1", M1("total_pageable", 10**6) / GM("fft", "gpu_total", 10**6)]),
+            (A0, "(280 run, FFT saja)", ["280", len(v1)]), 
+            
+            
             (A0, "hanya 585 MHz", ["585", vk[vk.n <= 10**6].clock_sm_mhz.min(), "585", vk[vk.n <= 10**6].clock_sm_mhz.max()]),
             (A0, "30 run per skenario", ["30", v2.groupby(["kernel", "impl", "n"]).size().min(), "30", v2.groupby(["kernel", "impl", "n"]).size().max()]),
             (A0, "(2.160 run)", ["2160", len(v2)]), (A0, "semua 136 pemeriksaan", ["136", len(ck2)]),
@@ -413,13 +410,13 @@ if "pin" in K.TABEL:
             (A2, "pageable (21,5 ms)", ["21,5", X("fft", "h2d_pageable", 10**7)]),
             (A2, "waktunya 30,5 ms", ["30,5", D7[0]]), (A2, "18,1 ms bila", ["18,1", D7[1]]), (A2, "6,14 ms dengan", ["6,14", D7[2]]),
             (A2, "jadi 51% selisihnya", ["51", (D7[0] - D7[1]) / (D7[0] - D7[2]) * 100]),
-            (A2, "(1,01–1,07×)", ["1,01", min(ul), "1,07", max(ul)]),
+            
             (A2, "dari 3,83 ms", ["3,83", GM("corr", "gpu_total", 10**5)]), (A2, "menjadi 1,67 ms (2,3×)", ["1,67", X("corr", "total_pageable", 10**5), "2,3", GM("corr", "gpu_total", 10**5) / X("corr", "total_pageable", 10**5)]),
             (A2, "705–735 MHz", ["705", cl1.min(), "735", cl1.max()]), (A2, "1530–1590 MHz", ["1530", cl2.min(), "1590", cl2.max()]),
-            (A3, "43 dari 2.160", ["43", len(out)]), (A3, "292,6 ms", ["292,6", v2[v2.kernel == "corr"].waktu_s.max() * 1e3]),
-            (A3, "median 155,5 ms", ["155,5", X("corr", "total_pageable_ulang", 10**7)]),
-            (A3, "(1,37 ms) dua kali", ["1,37", X("fft", "salin_ke_pinned", 10**6), "2", X("fft", "salin_ke_pinned", 10**6) / M1("salin_ke_pinned", 10**6)]),
-            (A3, "pertama (0,66 ms)", ["0,66", M1("salin_ke_pinned", 10**6)]),
+            (A3, "43 dari 2.160", ["43", len(out)]), 
+            
+            
+            
             (A3, "selisih 3–5%", ["3", (cg("stft", "pinned_salin", 10**6) - 1) * 100, "5", (cg("stft", "pinned_salin", 10**7) - 1) * 100]),
             (A4, "dari 54,5 menjadi 42,3 ms", ["54,5", X("fft", "total_pageable", 10**7), "42,3", X("fft", "total_pageable_ulang", 10**7)]),
             ("**Rekomendasi arsitektural.**", "percepatannya 2,8–8,8×", ["2,8", min(f_pin), "8,8", max(f_pin)]),
@@ -454,7 +451,7 @@ for b in K.TABEL["mesin_be"]["isi"]:
 def best(ker, n): return max(mS("l2", ker, n, p) for p in (2, 4, 8))
 def om(c, kas, p, kol="S_p"): return float(_o.loc[(c, kas, p), kol])
 def kfl(k): return (1 / mS(k, "corr", 10**7, 8) - 1 / 8) / (1 - 1 / 8)
-B0, B1, B2, B3 = "**Pola.** Di Windows, FFT", "Seluruh pengukuran CPU diulang", "**Pola.** `scipy.fft` datar", "**Penyebab.** Perbedaan `scipy.fft`"
+B0, B1, B2, B3 = "**Pola.** Di Windows, FFT", "Seluruh pengukuran CPU diulang", "**Pola.** Pada N ≥ 10^{6}, `scipy", "**Penyebab.** Perbedaan `scipy.fft`"
 _x = _d["l2"]; _x = _x[(_x.kernel == "fft") & (_x.impl == "cpu_scipy") & (_x.n == 10**6) & (_x.p == 4)].waktu_s * 1e3
 for a, f_, x in [
     ("Setiap run dicatat", "640 run CPU di laptop kedua (320 di Windows dan 320 di WSL2)", ["320", len(_d["w2"]), "320", len(_d["l2"])]),
