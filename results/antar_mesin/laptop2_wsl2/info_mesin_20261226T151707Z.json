@@ -1,0 +1,27 @@
+{
+  "mesin": "aliyahzahra",
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.13.9",
+  "gil_aktif": true,
+  "cpu": "x86_64",
+  "core_fisik": 8,
+  "core_logis": 16,
+  "ram_gb": 7.4,
+  "freq_mhz": 1996.2,
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "numba": "0.68.1",
+  "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+  "jenis_os": "wsl2",
+  "mode_daya": "Best performance, energy saver mati",
+  "charger_awal": true,
+  "mulai_utc": "2026-12-26T15:15:40Z",
+  "sha256_stream": "18691b6116bf9d87cd36403500097f6954828e0b1fa131f855d5ce2f97f01db7",
+  "stream_sama_dengan_acuan": true,
+  "charger_akhir": true,
+  "durasi_s": 86.1,
+  "berkas": [
+    "cpu_20261226T151549Z.csv",
+    "uji_omp_20261226T151656Z.csv"
+  ]
+}
