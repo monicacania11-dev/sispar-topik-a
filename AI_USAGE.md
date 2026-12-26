@@ -7,6 +7,7 @@ Alat: Claude (Anthropic)
 > keterangan AI di paper, dan keterangan kelompok. Kolom **Diubah kelompok** diisi
 > berdasarkan pernyataan kelompok: berkas tidak disunting atas inisiatif sendiri,
 > dan perubahan yang dilakukan kelompok mengikuti arahan AI.
+> Bagian tentang laptop kedua ditambahkan AI pada 26 Desember 2026.
 
 ## 1. Pembagian peran
 
@@ -29,6 +30,7 @@ Alat: Claude (Anthropic)
 | `notebooks/uji_pinned_v2.py` | Protokol dan kode uji pinned kedua dirancang dan ditulis AI; dijalankan kelompok di Colab | Tidak diubah sendiri |
 | `results/make_figures.py`, `analisis_lanjut.py`, `fig_mode_daya.py` | Skrip tabel dan grafik ditulis dengan bantuan AI | Tidak diubah sendiri |
 | `results/analisis_pinned.py` | Skrip tabel dan grafik uji pinned ditulis AI | Tidak diubah sendiri |
+| `bench/run_mesin.py`, `results/bandingkan_mesin.py`, `PANDUAN_LAPTOP_2.md` | Rancangan replikasi, skrip, dan panduan ditulis AI; dijalankan kelompok di laptop kedua | Tidak diubah sendiri |
 | `results/**/*.csv` mentah, `gpu_info_*.json`, `results/bukti_tes.txt` | Tidak ada; keluaran skrip di mesin kelompok | Tidak diubah sendiri |
 | `results/tables/`, `results/figures/` | Dibuat oleh skrip di atas dari CSV kelompok | Tidak diubah sendiri |
 | `paper/Paper_IEEE_Topik_A.docx` / `.pdf` | Draf teks, tabel, gambar, dan tata letak; lihat bagian 3 | Tidak diubah sendiri |
@@ -46,8 +48,9 @@ Alat: Claude (Anthropic)
 | Abstrak | Draf teks | Tidak diubah sendiri |
 | Bab I | Draf teks; rujukan pustaka dihimpun dengan bantuan AI | Tidak diubah sendiri |
 | Bab II | Draf teks dari kode repositori dan log kelompok | Tidak diubah sendiri |
-| Bab III-A sampai III-H dan III-J | Draf pembahasan dari hasil pengukuran kelompok | Tidak diubah sendiri |
+| Bab III-A sampai III-H dan III-K | Draf pembahasan dari hasil pengukuran kelompok | Tidak diubah sendiri |
 | Bab III-I (Pinned vs Pageable) | Draf teks dan rancangan uji kedua; jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1 | Tidak diubah sendiri |
+| Bab III-J (Replikasi di Laptop Kedua) | Draf teks dan rancangan replikasi; penyebab `scipy.fft` datar di Windows ditelusuri AI dari kode sumber dan paket SciPy 1.18.1 | Tidak diubah sendiri |
 | Bab IV | Draf teks dari hasil Bab III | Tidak diubah sendiri |
 
 Keterangan serupa ada di bawah setiap bab, tabel, gambar, dan potongan kode di paper.

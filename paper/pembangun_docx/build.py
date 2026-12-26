@@ -2,6 +2,8 @@
 """Bangun paper IEEE dari template konferensi (sudah dikonversi ke OOXML transitional).
 
 pemakaian: python build.py TEMPLATE_TRANSITIONAL.docx FOLDER_GAMBAR OUTPUT.docx
+TEMPLATE boleh juga berupa paper yang sudah jadi (Paper_IEEE_Topik_A.docx): gaya dan
+tata letaknya dipakai ulang, isinya dibangun kembali dari konten.py.
 """
 import copy
 import re
@@ -22,16 +24,29 @@ body = d.element.body
 anak = list(body.iterchildren())
 
 
-def gaya(el):
+def gaya(el):  # None untuk elemen tanpa gaya
     p = el.find(qn("w:pPr"))
     s = p.find(qn("w:pStyle")) if p is not None else None
     return s.get(qn("w:val")) if s is not None else None
 
 
+def teks_el(el):
+    return "".join(t.text or "" for t in el.iter(qn("w:t")))
+
+
+# True bila TEMPLATE adalah paper hasil build sebelumnya
+SUDAH_JADI = any(gaya(el) == "Heading1" and teks_el(el) == "Pendahuluan" for el in anak if el.tag == qn("w:p"))
+if SUDAH_JADI:  # lepaskan gambar lama agar tidak menumpuk di berkas
+    for rid, rel in list(d.part.rels.items()):
+        if rel.reltype.endswith("/image"):
+            del d.part.rels[rid]
+
 proto = {}
 for el in anak:
     if el.tag == qn("w:p"):
         g = gaya(el)
+        if SUDAH_JADI and g == "tablefootnote" and teks_el(el).startswith("Keterangan AI"):
+            continue  # gaya keterangan AI sudah dimodifikasi; pakai catatan tabel yang asli
         if g and g not in proto:
             proto[g] = copy.deepcopy(el)
 tbl_proto = next(el for el in anak if el.tag == qn("w:tbl"))
@@ -136,7 +151,8 @@ def tabel(kunci):
     T = K.TABEL[kunci]
     assert sum(T["lebar"]) <= K.W, (kunci, sum(T["lebar"]))
     hasil = [para("tablehead", T["judul"])]
-    kn = OxmlElement("w:keepNext"); hasil[0].find(qn("w:pPr")).insert(1, kn)
+    if hasil[0].find(qn("w:pPr")).find(qn("w:keepNext")) is None:
+        hasil[0].find(qn("w:pPr")).insert(1, OxmlElement("w:keepNext"))
     tbl = OxmlElement("w:tbl")
     tblpr = copy.deepcopy(tbl_proto.find(qn("w:tblPr")))
     tblpr.find(qn("w:tblW")).set(qn("w:w"), str(sum(T["lebar"])))
@@ -270,10 +286,14 @@ def isi_ulang(el, potongan):
 
 
 isi_ulang(anak[0], [(K.JUDUL, False)])
-isi_ulang(anak[1], [("", False)])
-blok_penulis = [anak[i] for i in (4, 6)]
-for i in (5, 7, 8, 9):
-    body.remove(anak[i])
+if SUDAH_JADI:
+    blok_penulis = [el for el in anak if gaya(el) == "Author" and teks_el(el).strip()]
+    assert len(blok_penulis) == 2
+else:
+    isi_ulang(anak[1], [("", False)])
+    blok_penulis = [anak[i] for i in (4, 6)]
+    for i in (5, 7, 8, 9):
+        body.remove(anak[i])
 # section blok penulis: 3 kolom -> 2 kolom
 for el in anak[9:14]:
     sp = el.find(".//" + qn("w:sectPr"))
@@ -302,7 +322,12 @@ for k, el in enumerate(blok_penulis, start=1):
         cb = OxmlElement("w:r"); br = OxmlElement("w:br"); br.set(qn("w:type"), "column"); cb.append(br)
         el.find(qn("w:pPr")).addnext(cb)
 
-abstrak, kata_kunci = anak[14], anak[15]
+if SUDAH_JADI:
+    abstrak = next(el for el in anak if gaya(el) == "Abstract")
+    kata_kunci = next(el for el in anak if gaya(el) == "Keywords")
+else:
+    abstrak, kata_kunci = anak[14], anak[15]
+mulai = anak.index(kata_kunci) + 1
 r0 = abstrak.find(".//" + qn("w:r")).find(qn("w:rPr"))
 for c in list(abstrak):
     if c.tag != qn("w:pPr"):
@@ -319,8 +344,7 @@ kata_kunci.append(run("Kata kunci", i=True, rpr_dasar=r0))
 kata_kunci.append(run("—" + K.KATA_KUNCI, rpr_dasar=r0))
 
 # ---------------------------------------------------------------- hapus isi contoh, sisipkan isi baru
-jangkar = next(el for el in anak[16:] if el.find(".//" + qn("w:sectPr")) is not None)
-mulai = 16
+jangkar = next(el for el in anak[mulai:] if el.find(".//" + qn("w:sectPr")) is not None)
 for el in anak[mulai:anak.index(jangkar)]:
     body.remove(el)
 
@@ -364,7 +388,7 @@ for el in blok:
 
 # paragraf kosong di section terakhir dibuat sekecil mungkin agar tidak memicu halaman kosong
 for el in list(jangkar.itersiblings()):
-    if el.tag == qn("w:p"):
+    if el.tag == qn("w:p") and not SUDAH_JADI:
         ppr = el.find(qn("w:pPr"))
         for lama in ppr.findall(qn("w:rPr")):
             ppr.remove(lama)

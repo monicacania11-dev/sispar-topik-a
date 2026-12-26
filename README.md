@@ -8,7 +8,7 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 | **Kelompok** | *(isi nama kelompok)* |
 | **Anggota** | 2411511003 — Monica Cania — *(isi peran)*<br>2411511011 — Aliyah Zahratul Salsa Dira — *(isi peran)* |
 | **Topik** | A — FFT & matched filter pada sinyal I/Q `complex64` hingga 10⁷ sampel |
-| **Arsitektur** | Single-node multi-core + GPU (Google Colab T4) |
+| **Arsitektur** | Single-node multi-core + GPU (Google Colab T4); pengukuran CPU direplikasi di laptop kedua |
 
 ---
 
@@ -61,8 +61,18 @@ python results/fig_mode_daya.py              # grafik perbandingan mode daya
 python results/analisis_pinned.py            # tabel dan grafik uji memori pinned (Bab III-I)
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
-python paper/pembangun_docx/cek_angka.py     # cek 593 angka paper terhadap CSV
+python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
+python paper/pembangun_docx/cek_angka.py     # cek 727 angka paper terhadap CSV
 ```
+
+Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
+karena `make_figures.py` menggabungkan semua CSV di `results/raw/`. Pakai:
+
+```bash
+python bench/run_mesin.py --nama laptop2 --mode-daya "Best performance, energy saver mati"
+```
+
+Hasilnya masuk ke `results/antar_mesin/`. Langkah lengkap: `PANDUAN_LAPTOP_2.md`.
 
 Uji memori pinned dijalankan di Colab: bagian 9 notebook (uji pertama), lalu
 `notebooks/uji_pinned_v2.py` setelah bagian 1–5 (uji kedua, dipakai di paper).
@@ -78,8 +88,8 @@ src/            env_lock.py  signals.py  correctness.py
                 kernels_seq.py  kernels_cpu.py  radioml.py
 tests/          test_correctness.py        (34 tes)
 bench/          cek_mesin.py  harness.py  bench_cpu.py  run_all.py  uji_omp.py
-                bench_radioml.py  profil_memori.py
-results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_pinned.py
+                bench_radioml.py  profil_memori.py  run_mesin.py
+results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_pinned.py  bandingkan_mesin.py
   raw/          CSV mentah data utama (CPU Best performance + GPU Colab) + gpu_info
   arsip_energy_saver/   CSV mentah pengukuran pembanding (energy saver aktif)
   arsip_gpu_v1/ CSV run GPU pertama (dipakai untuk biaya start dingin)
@@ -88,6 +98,7 @@ results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_
   gpu_tambahan/ CSV memori dan kondisi GPU (clock, suhu, daya)
   radioml/      CSV uji korelasi pada frame RadioML
   pinned/       CSV uji memori pinned (uji pertama dan kedua)
+  antar_mesin/  CSV replikasi di laptop kedua (Windows dan WSL2)
   tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
 notebooks/      colab_gpu_topik_a.ipynb  uji_pinned_v2.py
 data/           download_verified_datasets.py  (skrip dosen; data TIDAK di-commit)
@@ -100,8 +111,9 @@ pyproject.toml  uv.lock  requirements.txt  requirements.lock
 
 ## 3a. Topologi
 
-Topik A tidak memakai klaster. Ada dua mesin yang **tidak terhubung** selama
-pengukuran; keduanya membangkitkan data yang sama dari generator berseed, dan
+Topik A tidak memakai klaster. Ada tiga mesin yang **tidak terhubung** selama
+pengukuran: laptop 1 (CPU utama), Google Colab (GPU), dan laptop 2 (AMD Ryzen 7
+7730U, 8C/16T, 15,4 GB; replikasi CPU di Windows dan WSL2). Semuanya membangkitkan data yang sama dari generator berseed, dan
 kesamaan data dibuktikan dengan hash SHA-256 aliran `iq_stream_10M_complex64.npy`.
 
 ```
@@ -169,8 +181,9 @@ TOR Bagian 4 butir 3 meminta `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, dan
 > Best performance; pembanding energy saver di `results/arsip_energy_saver/`):
 > `scipy.fft(workers=p)` tidak memakai lebih dari satu core di keempat
 > konfigurasi (S(p) 0,98–1,05; cpu/wall sudah 1,3–1,4 pada workers = 1 dan tidak
-> naik bersama p), termasuk tanpa penguncian sama sekali. Perangkap ini **tidak dapat ditunjukkan** di mesin
-> kelompok dan tidak diklaim sebagai hasil di paper.
+> naik bersama p), termasuk tanpa penguncian sama sekali. Perangkap ini tidak dapat ditunjukkan di Windows,
+> tetapi **terbukti di laptop 2 dengan WSL2** (`results/antar_mesin/laptop2_wsl2/`): S(4) FFT ter-batch
+> 1,55 bila hanya BLAS yang dikunci dan 0,97 bila `OMP_NUM_THREADS=1`. Angka WSL2 inilah yang dikutip di paper.
 
 Diukur pada FFT ter-batch (2048 × 8192), lingkungan uji 2-core:
 
@@ -181,7 +194,7 @@ Diukur pada FFT ter-batch (2048 × 8192), lingkungan uji 2-core:
 | `OPENBLAS` + `MKL` + `BLIS` saja | **1,69** | 1,90 |
 | ketiganya (cara naif) | **1,02** | 1,00 |
 
-`OMP_NUM_THREADS=1` menjadi plafon keras bagi pool thread pocketfft.
+`OMP_NUM_THREADS=1` menjadi plafon keras bagi pool thread ducc (pustaka FFT di SciPy 1.18).
 
 **Kebijakan proyek ini:** kunci BLAS saja (`src/env_lock.py::lock_threads`),
 biarkan `OMP_NUM_THREADS` tidak diset. Paralelisme dikendalikan eksplisit
@@ -199,7 +212,7 @@ Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Kalau
 |---|---|
 | Dua baseline | T₁ absolut = sekuensial murni tercepat; T₁ relatif = kode paralel pada p=1. Keduanya di `results/tables/scaling_*.csv` |
 | Thread BLAS dikunci | `src/env_lock.py`, diverifikasi `threadpoolctl` tiap run |
-| Warm-up terpisah | Kompilasi JIT Numba, plan pocketfft/cuFFT, inisialisasi konteks CUDA → kolom `warmup_s` |
+| Warm-up terpisah | Kompilasi JIT Numba, plan ducc/cuFFT, inisialisasi konteks CUDA → kolom `warmup_s` |
 | ≥ 5 run | `--runs 5` (minimum dipaksakan di `harness.ukur`) |
 | Median + mean ± std | Dihitung ulang dari CSV oleh `make_figures.py` |
 | Alat ukur | `time.perf_counter()` (CPU); `cp.cuda.Event` + `synchronize()` (GPU) |
@@ -243,6 +256,12 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 > `OMP_NUM_THREADS` sebelum NumPy diimpor (lihat `src/env_lock.py`). CSV mentah
 > tidak diubah; versi kode sekarang menulis label dari konfigurasi yang berlaku.
 
+**Laptop 2 (replikasi CPU, bukan sumber angka utama):** AMD Ryzen 7 7730U, 8 core
+fisik / 16 logis, RAM 15,4 GB (7,4 GB terlihat di WSL2), Windows 11 build
+10.0.26300 dan WSL2 (Linux 6.18, Ubuntu 24.04), Python 3.13.9 (GIL aktif), numpy
+2.5.5 / scipy 1.18.1 / numba 0.68.1, Best performance, energy saver mati, charger
+tercolok. Rincian: `results/antar_mesin/*/info_mesin_*.json`.
+
 ### Temuan khusus mesin ini
 
 Data utama: `results/raw/cpu_20261221T142727Z.csv` (Best performance) dan
@@ -253,6 +272,8 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 - **scipy.fft(workers=p) tidak scaling** di mesin ini (S(p) 0,68–1,19 untuk FFT
   1-D dan STFT), di kedua mode daya. `bench/uji_omp.py` menunjukkan hal yang sama
   di empat konfigurasi penguncian thread, jadi penyebabnya bukan penguncian.
+  Penyebabnya: paket SciPy 1.18.1 untuk Windows dikompilasi tanpa multithreading
+  FFT (`scipy/fft/_duccfft/meson.build`, `DUCC0_NO_LOWLEVEL_THREADING`).
 - **Korelasi Numba prange scaling**: S(8) = 3,06–3,41, E(2) 0,94–0,99 untuk
   N >= 10^5. Karp–Flatt pada p = 8 seragam 0,19–0,23.
 - **Algoritma vs paralelisme (H3)**: direct paralel mengalahkan korelasi FFT
@@ -264,6 +285,10 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
   10^5 dan 10^6 (hanya setara CPU bila data harus disalin dulu ke buffer pinned);
   korelasi di GPU sudah unggul mulai 10^4 bahkan dengan pageable, paling mungkin
   karena clock GPU lebih tinggi daripada di pengukuran utama.
+- **Laptop kedua**: `scipy.fft` juga datar di Windows, tetapi scaling di WSL2
+  (S terbaik FFT 1-D 2,46 dan STFT 1,77 pada N = 10^6). H2 didukung sebagian:
+  selisihnya tidak konsisten di ukuran lain. H3 bergantung pada mesin: di laptop 2
+  dengan Windows, direct paralel menang pada N = 10^7 (S_abs(8) = 1,37).
 - **Mode daya**: energy saver membuat kernel CPU 1,4–2,1x lebih lambat tetapi
   menaikkan S(8) korelasi dari 3,41 ke 4,78, sehingga kesimpulan H3 berubah.
 - Seluruh 34 tes kebenaran lolos; rel_err 1,2e-7 sampai 2,9e-7 (ambang 1e-4).
@@ -279,7 +304,7 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 - Mode daya pengukuran pembanding (energy saver) dibaca setelah pengukuran,
   bukan direkam otomatis oleh harness.
 - Colab T4 dibagi bersama pengguna lain; varians antar-sesi dilaporkan lewat std.
-- Windows tanpa WSL2. TOR menyarankan Linux/WSL2, tetapi Topik A tidak
+- Pengukuran utama di Windows tanpa WSL2; hanya laptop kedua yang diukur di WSL2. TOR menyarankan Linux/WSL2, tetapi Topik A tidak
   mewajibkan klaster fisik sehingga tidak ada kebutuhan MPI/Ray multi-node.
 
 ## 10. Penggunaan AI (TOR Bagian 8 butir D)

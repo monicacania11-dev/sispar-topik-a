@@ -423,10 +423,67 @@ if "pin" in K.TABEL:
             (A3, "selisih 3–5%", ["3", (cg("stft", "pinned_salin", 10**6) - 1) * 100, "5", (cg("stft", "pinned_salin", 10**7) - 1) * 100]),
             (A4, "dari 54,5 menjadi 42,3 ms", ["54,5", X("fft", "total_pageable", 10**7), "42,3", X("fft", "total_pageable_ulang", 10**7)]),
             ("**Rekomendasi arsitektural.**", "percepatannya 2,8–8,8×", ["2,8", min(f_pin), "8,8", max(f_pin)]),
-            ("Setiap run dicatat", "serta 280 dan 2.160 run", ["280", len(v1), "2160", len(v2)]),
+            ("Setiap run dicatat", "280 dan 2.160 run pada dua uji", ["280", len(v1), "2160", len(v2)]),
         ]:
             for t_, v_ in zip(x[::2], x[1::2]):
                 cek_frasa(a, f_, t_, v_)
+
+# --- Replikasi di laptop kedua (results/antar_mesin/), dihitung ulang dari CSV mentah
+import json  # noqa: E402
+AM = AKAR / "results" / "antar_mesin"
+_d = {"w1": cpu}
+_d.update({k: pd.read_csv(sorted((AM / f).glob("cpu_*.csv"))[-1]) for k, f in (("w2", "laptop2_windows"), ("l2", "laptop2_wsl2"))})
+_o = pd.read_csv(sorted((AM / "laptop2_wsl2").glob("uji_omp_*.csv"))[-1]).set_index(["konfigurasi", "kasus", "p"])
+_m = {k: d.groupby(["kernel", "impl", "n", "p"]).waktu_s.median() for k, d in _d.items()}
+_par = {"fft": "cpu_scipy", "stft": "cpu_scipy", "corr": "cpu_numba"}
+_U = [10**4, 10**5, 10**6, 10**7]
+def mS(k, ker, n, p): return _m[k][ker, _par[ker], n, 1] / _m[k][ker, _par[ker], n, p]
+def mA(k, n, p): return min(_m[k]["corr", i, n, 1] for i in ("seq_fft", "seq_direct")) / _m[k]["corr", "cpu_numba", n, p]
+def mT(k, ker, n): return _m[k][ker][:, n].min()
+def mR(k, ker, n): return mT(k, ker, n) / gpu[(gpu.kernel == ker) & (gpu.impl == "gpu_total") & (gpu.n == n)].waktu_s.median()
+_nm = {"FFT 1-D": "fft", "STFT": "stft", "Korelasi": "corr"}
+k_ = None
+for b in K.TABEL["mesin_s"]["isi"]:
+    k_ = b[0] or k_
+    for sel_, k in zip(b[2:], ("w1", "w2", "l2")):
+        cocok(f"mesin_s {k_} {b[1]} {k}", sel_, [mS(k, _nm[k_], N(b[1]), p) for p in (2, 4, 8)] if k_ in _nm else [mA(k, N(b[1]), 8)])
+for b in K.TABEL["mesin_be"]["isi"]:
+    k_ = b[0] or k_
+    for sel_, k in zip(b[2:], ("w1", "w2", "l2")):
+        cocok(f"mesin_be {k_} {b[1]} {k}", sel_, [mR(k, _nm[k_], N(b[1]))])
+def best(ker, n): return max(mS("l2", ker, n, p) for p in (2, 4, 8))
+def om(c, kas, p, kol="S_p"): return float(_o.loc[(c, kas, p), kol])
+def kfl(k): return (1 / mS(k, "corr", 10**7, 8) - 1 / 8) / (1 - 1 / 8)
+B0, B1, B2, B3 = "**Pola.** Di Windows, FFT", "Seluruh pengukuran CPU diulang", "**Pola.** `scipy.fft` datar", "**Penyebab.** Perbedaan `scipy.fft`"
+_x = _d["l2"]; _x = _x[(_x.kernel == "fft") & (_x.impl == "cpu_scipy") & (_x.n == 10**6) & (_x.p == 4)].waktu_s * 1e3
+for a, f_, x in [
+    ("Setiap run dicatat", "640 run CPU di laptop kedua (320 di Windows dan 320 di WSL2)", ["320", len(_d["w2"]), "320", len(_d["l2"])]),
+    ("Pustaka BLAS (", "1,55 bila hanya", ["1,55", om("blas_saja", "fft_batch", 4)]), ("Pustaka BLAS (", "0,97 bila", ["0,97", om("omp_saja", "fft_batch", 4)]),
+    (B0, "2,46 dan 1,83 pada", ["2,46", best("fft", 10**6), "1,83", best("fft", 10**7)]), (B0, "STFT 1,77 dan 1,57", ["1,77", best("stft", 10**6), "1,57", best("stft", 10**7)]),
+    (B0, "dari 1,26 (p = 1) menjadi 2,75 (p = 4)", ["1,26", om("blas_saja", "fft_1d", 1, "cpu_per_wall"), "2,75", om("blas_saja", "fft_1d", 4, "cpu_per_wall")]),
+    (B0, "FFT 1-D 1,60 dan FFT ter-batch 1,55", ["1,60", om("blas_saja", "fft_1d", 4), "1,55", om("blas_saja", "fft_batch", 4)]),
+    (B0, "tetapi 1,51 dan 1,65 tanpa kunci", ["1,51", om("tanpa_kunci", "fft_1d", 4), "1,65", om("tanpa_kunci", "fft_batch", 4)]),
+    (B0, "tetap 4,6× lebih cepat", ["4,6", mT("l2", "fft", 10**7) / mT("l2", "stft", 10**7)]),
+    (B1, "maksimum 2,4 ×", ["2,4", max(_d[k].rel_err.max() for k in ("w2", "l2")) * 1e7]),
+    (B2, "dari 156,7 menjadi 119,7 ms", ["156,7", mT("w2", "fft", 10**7) * 1e3, "119,7", mT("l2", "fft", 10**7) * 1e3]),
+    (B2, "dari 36,0 menjadi 26,0 ms", ["36,0", mT("w2", "stft", 10**7) * 1e3, "26,0", mT("l2", "stft", 10**7) * 1e3]),
+    (B2, "(431,6 berbanding 289,8 ms)", ["431,6", _m["l2"]["corr", "cpu_numba", 10**7, 8] * 1e3, "289,8", _m["w2"]["corr", "cpu_numba", 10**7, 8] * 1e3]),
+    (B2, "adalah 0,85 di laptop 1, 1,37 di laptop 2 dengan Windows, dan 0,89", ["0,85", mA("w1", 10**7, 8), "1,37", mA("w2", 10**7, 8), "0,89", mA("l2", 10**7, 8)]),
+    (B2, "nyaris impas (0,98)", ["0,98", mA("w2", 10**6, 8)]),
+    ("Titik impas lebih stabil", "(0,97–1,17)", ["0,97", min(mR(k, "corr", 10**5) for k in _d), "1,17", max(mR(k, "corr", 10**5) for k in _d)]),
+    (B3, "0,111 berbanding 0,192", ["0,111", kfl("w2"), "0,192", kfl("w1")]), (B3, "4,57–10,12 ms", ["4,57", _x.min(), "10,12", _x.max()]),
+]:
+    for t_, v_ in zip(x[::2], x[1::2]):
+        cek_frasa(a, f_, t_, v_)
+if not all(d.lolos_kebenaran.astype(str).str.lower().eq("true").all() for d in _d.values()):
+    gagal.append("mesin: ada run yang gagal kriteria kebenaran")
+if not all(max(mA(k, n, p) for p in (2, 4, 8)) > 1 for k in ("w1", "w2") for n in _U[:2]) or any(mA("l2", n, p) >= 1 for n in _U for p in (2, 4, 8)):
+    gagal.append("mesin: klaim H3 pada N <= 10^5 tidak sesuai CSV")
+if any(mR(k, "stft", n) >= 1 for k in _d for n in _U) or any(best(ker, n) > 1.1 for ker in ("fft", "stft") for n in _U[:2]):
+    gagal.append("mesin: klaim STFT/H2 tidak sesuai CSV")
+for f in AM.glob("*/info_mesin_*.json"):
+    if not json.loads(f.read_text(encoding="utf-8"))["stream_sama_dengan_acuan"]:
+        gagal.append(f"mesin: {f.name} memakai data berbeda")
 
 # --- Lingkungan
 v = cpu.iloc[0]
