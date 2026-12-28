@@ -219,6 +219,7 @@ def kode(kunci):
         sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "60" if k == 0 else "0"); sp.set(qn("w:after"), "0"); sp.set(qn("w:line"), "200"); sp.set(qn("w:lineRule"), "exact")
         ppr.append(OxmlElement("w:keepNext")); ppr.append(sp)
         ind = OxmlElement("w:ind"); ind.set(qn("w:left"), "120"); ppr.append(ind)
+        jc = OxmlElement("w:jc"); jc.set(qn("w:val"), "left"); ppr.append(jc)
         p.append(ppr)
         rpr = OxmlElement("w:rPr"); f = OxmlElement("w:rFonts")
         for a in ("w:ascii", "w:hAnsi", "w:cs"):

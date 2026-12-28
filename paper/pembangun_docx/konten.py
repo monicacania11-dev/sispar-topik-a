@@ -297,7 +297,7 @@ ISI = [('h1', 'Pendahuluan'),
   'kedua laptop, WSL2, dan Google Colab, sehingga semua mesin memproses sampel yang sama.'),
  ('p',
   'Uji tambahan (Bab III-H) menggunakan frame DeepSig RadioML 2016.10A [@RML] (220 kombinasi modulasi × SNR, lisensi CC BY-NC-SA 4.0) yang dirangkai menjadi aliran 10^{7} sampel. Aliran ini '
-  'merupakan rangkaian untuk keperluan benchmark dan bukan sinyal kontinu nyata.'),
+  'merupakan rangkaian untuk keperluan benchmark dan bukan sinyal kontinu nyata. SHA-256 berkas aslinya adalah `b29ccc25…3b3096e8c`; nilai lengkapnya tersedia di `results/radioml/rml_stream_info.json`.'),
  ('h2', 'Kernel dan Implementasi'),
  ('p',
   'Implementasi yang dibandingkan disajikan pada Tabel [$impl]. Implementasi CPU menggunakan NumPy [@NP], SciPy [@SP], yang rancangannya sejalan dengan FFTW [@FFTW], dan Numba [@NB], sedangkan '

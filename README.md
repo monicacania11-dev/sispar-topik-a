@@ -118,7 +118,7 @@ results/        buat_semua.py  make_figures.py  analisis_lanjut.py  fig_mode_day
   omp/          CSV uji konfigurasi penguncian thread
   memori/       CSV profil memori CPU
   gpu_tambahan/ CSV memori dan kondisi GPU (clock, suhu, daya)
-  radioml/      CSV uji korelasi pada frame RadioML
+  radioml/      CSV uji korelasi pada frame RadioML + SHA-256 berkas aslinya
   pinned/       CSV uji memori pinned (uji pertama dan kedua)
   antar_mesin/  CSV replikasi di laptop kedua (Windows dan WSL2)
   tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
@@ -173,6 +173,10 @@ yang tidak di-commit; hanya CSV hasilnya yang ada di `results/radioml/`.
 > Bila memakai `RML2016.10a_dict.pkl` asli: unduh dari DeepSig, taruh di
 > `verified/topik_a/`, jalankan `verify --topik A`, dan buka dengan `pickle`
 > **hanya** bila hasilnya `[OK]` — pickle dapat menjalankan kode sembarang.
+
+**SHA-256 berkas RadioML yang dipakai** (`RML2016.10a_dict.pkl`, 640.919.653 byte):
+`b29ccc25b00d0718cd3b70ffa9158662ec83f6d9b63ffd845c7bcbe3b3096e8c`. Rincian rangkaiannya ada di
+[`results/radioml/rml_stream_info.json`](results/radioml/rml_stream_info.json).
 
 Folder `verified/` tidak di-commit (lihat `.gitignore`); hanya manifest yang masuk repo.
 

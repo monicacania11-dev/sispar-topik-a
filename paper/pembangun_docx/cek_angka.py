@@ -489,6 +489,16 @@ for ker, c_, g_ in (("fft", "74,1", "189,7"), ("stft", "332,8", "198,8"), ("corr
     cek_frasa("Dinyatakan sebagai throughput", c_, c_, _t(b_.cpu_terbaik_ms))
     cek_frasa("Dinyatakan sebagai throughput", g_, g_, _t(b_.gpu_total_ms))
 
+# --- SHA-256 berkas RadioML
+import json as _js  # noqa: E402
+_f = AKAR / "results" / "radioml" / "rml_stream_info.json"
+if not _f.is_file():
+    gagal.append("RadioML: results/radioml/rml_stream_info.json belum ada (salin dari verified/topik_a/)")
+else:
+    _h = _js.loads(_f.read_text(encoding="utf-8-sig"))["sha256_pkl"]
+    if f"{_h[:8]}…{_h[-9:]}" not in str(K.ISI):
+        gagal.append("RadioML: SHA-256 di paper tidak sama dengan rml_stream_info.json")
+
 # --- Lingkungan
 v = cpu.iloc[0]
 for kata in (v.numpy, v.scipy, v.numba, v.python, str(int(v.core_fisik)), str(int(v.core_logis))):
