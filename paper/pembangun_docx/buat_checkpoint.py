@@ -209,8 +209,7 @@ tabel([560, 6360, 3200], ["No.", "Eksperimen", "Keluaran"], [
     ["E5", "Galat relatif per N terhadap ambang 10^{−4}", "`fig_kriteria_kebenaran.png`"],
     ["E6", "Pengaruh `OMP_NUM_THREADS` terhadap S(p) `scipy.fft`", "`results/omp/`"]])
 par("Di luar rencana awal, dilakukan juga uji memori pinned (pengganti Iso-Core), uji frame RadioML 2016.10A, dan "
-    "pengulangan pengukuran CPU di laptop kedua.", sebelum=4, sesudah=3)
-par("Keterangan AI. Draf Design Brief disusun dengan bantuan AI (Claude).", 8.5, RATA.LEFT, 0, 0)
+    "pengulangan pengukuran CPU di laptop kedua.", sebelum=4, sesudah=0)
 
 # ------------------------------------------------------------ 4. log baseline dan log CSV
 f_cpu = sorted((HASIL / "raw").glob("cpu_*.csv"))
@@ -284,6 +283,8 @@ tabel([1000, 3500, 900, 4720], ["Bagian", "Ketentuan TOR", "Status", "Bukti"], [
     ["CP 2", "Bab II dalam templat IEEE", "Ada", "Checkpoint 2-B, halaman berikutnya"]], 9)
 par("**Checkpoint 2-B** dimulai pada halaman berikutnya. Rujukan ke Bab III di dalamnya mengacu pada makalah lengkap, "
     "`paper/Paper_IEEE_Topik_A.pdf`.", sebelum=6)
+par("**Pernyataan penggunaan AI.** Draf Design Brief dan Bab II serta kode disusun dengan bantuan AI (Claude). Seluruh data berasal "
+    "dari pengukuran kelompok. Rinciannya tersedia di `AI_USAGE.md`.")
 
 d.save(OUT)
 print("total run:", total, "| tes:", n_tes, "->", OUT)

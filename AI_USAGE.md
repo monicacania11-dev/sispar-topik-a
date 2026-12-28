@@ -53,8 +53,8 @@ Alat: Claude (Anthropic)
 | Bab III-J (Replikasi di Laptop Kedua) | Draf teks dan rancangan replikasi; penyebab `scipy.fft` datar di Windows ditelusuri AI dari kode sumber dan paket SciPy 1.18.1 | Tidak diubah sendiri |
 | Bab IV | Draf teks dari hasil Bab III | Tidak diubah sendiri |
 
-Keterangan serupa ada di bawah abstrak dan di setiap bab paper. Tabel dan grafik data
-tidak diberi keterangan satu per satu, karena datanya berasal dari pengukuran kelompok;
+Paper memuat satu pernyataan penggunaan AI di bagian akhir, sesuai TOR. Tabel dan grafik data
+tidak diberi keterangan, karena datanya berasal dari pengukuran kelompok;
 skrip pembuatnya tercantum di bagian 2.
 
 ## 4. Catatan uji memori pinned

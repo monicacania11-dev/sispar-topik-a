@@ -282,7 +282,6 @@ ISI = [('h1', 'Pendahuluan'),
  ('bullet', 'Perbandingan terukur antara penggantian algoritma dan paralelisasi pada matched filter, termasuk ekstrapolasi Karp–Flatt.'),
  ('bullet', 'Identifikasi penyebab tidak adanya percepatan `scipy.fft(workers=p)` di Windows melalui uji konfigurasi thread dan penelusuran kode sumber.'),
  ('bullet', 'Pengujian ketahanan kesimpulan terhadap mode daya, mesin, dan sistem operasi yang berbeda.'),
- ('ai', '**Keterangan AI.** Teks Bab I didrafkan oleh AI (Claude); rujukan pustaka dihimpun dengan bantuan AI.'),
  ('h1', 'Metodologi dan Arsitektur'),
  ('h2', 'Arsitektur Eksperimen'),
  ('p',
@@ -363,9 +362,6 @@ ISI = [('h1', 'Pendahuluan'),
  ('bullet', '**Kernel GPU dengan tiling shared memory.** Algoritmanya berbeda dari versi CPU, sehingga perbandingan arsitektur menjadi tidak setara.'),
  ('bullet', '**Perkalian matriks-vektor dengan jendela bergeser di GPU.** Matriks yang dibentuk memerlukan ±10,2 GB pada N = 10^{7}.'),
  ('bullet', '**Klaster multi-node** (Ray, Dask, MPI). Beban kerja dapat ditampung oleh satu node, sehingga klaster hanya menambah biaya serialisasi.'),
- ('ai',
-  '**Keterangan AI.** Teks Bab II, Gambar [#arsitektur], Tabel [$impl], dan kode pada Gambar [#kode_cpu] dan [#kode_gpu] dibuat dengan bantuan AI (Claude). Data pada Tabel [$env] dan [$omp] berasal '
-  'dari pengukuran kelompok.'),
  ('h1', 'Hasil dan Pembahasan'),
  ('p', 'Pembahasan setiap hasil disusun berdasarkan pola, penyebab teknis beserta buktinya, dan rekomendasi.'),
  ('h2', 'Validasi Kebenaran'),
@@ -506,7 +502,6 @@ ISI = [('h1', 'Pendahuluan'),
  ('p',
   '**Rekomendasi.** Data sebaiknya ditulis langsung ke buffer pinned sejak akuisisi, dan buffer hasil digunakan ulang. Dengan cara tersebut, STFT pada N ≥ 10^{6} layak dijalankan di GPU. Apabila '
   'pinned tidak dapat digunakan, pemakaian ulang array hasil menurunkan waktu total FFT 1-D pada N = 10^{7} dari 54,5 menjadi 42,3 ms.'),
- ('ai', '**Keterangan AI.** Protokol uji kedua dirancang oleh AI (Claude); penjelasan jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1.'),
  ('h2', 'Replikasi di Laptop Kedua'),
  ('p',
   'Seluruh pengukuran CPU diulang di laptop 2 dengan kode, data, dan versi pustaka yang sama, di Windows dan WSL2 (masing-masing 320 run). Semua skenario lolos kriteria kebenaran dengan galat relatif '
@@ -527,14 +522,12 @@ ISI = [('h1', 'Pendahuluan'),
   'hal ini sejalan dengan nilai e pada p = 8 yang lebih rendah, yaitu 0,111 berbanding 0,192. Penyebab korelasi yang lebih lambat di WSL2 tidak diteliti. **Rekomendasi.** Kesimpulan mengenai STFT '
   'dan titik impas FFT 1-D berlaku di kedua laptop, sedangkan H3 pada N = 10^{7} tidak dapat digeneralisasi dari satu mesin. Setiap lingkungan hanya diukur dalam satu sesi, dan beberapa skenario '
   'memuat run lambat (misalnya FFT 1-D p = 4 di WSL2 pada N = 10^{6}: 4,57–10,12 ms), sehingga selisih kecil tidak ditafsirkan.'),
- ('ai', '**Keterangan AI.** Rancangan replikasi dibuat AI (Claude); penyebab di paket SciPy ditelusuri AI dari kode sumber dan paket SciPy 1.18.1.'),
  ('h2', 'Stabilitas Pengukuran'),
  ('p',
   'Sebagian besar skenario memiliki simpangan baku yang kecil terhadap mediannya, dengan empat pengecualian. Pertama, korelasi CPU pada p = 4 dengan N = 10^{5} dan 10^{6} memuat run lambat dengan '
   'simpangan baku 26% dari median. Kedua, dua run pertama kernel korelasi GPU pada N = 10^{6} masih 25,2 dan 25,4 ms, sedangkan median kernel 11,7 ms, karena clock GPU belum meningkat (clock SM 735 '
   'MHz sebelum dan 1590 MHz sesudahnya). Ketiga, D2H FFT pada N = 10^{6} (median 3,99 ms) lebih lama daripada total ujung-ke-ujung (3,67 ms), sehingga jumlah komponennya 1,56× total; penyebabnya '
   'belum teridentifikasi. Keempat, kernel FFT GPU pada N = 10^{5} memuat satu pencilan (0,260 ms di antara run ±0,056 ms). Median digunakan karena tidak peka terhadap pencilan tersebut.'),
- ('ai', '**Keterangan AI.** Teks pembahasan Bab III didrafkan oleh AI (Claude). Data pada semua tabel dan gambar di bab ini berasal dari pengukuran kelompok.'),
  ('h1', 'Kesimpulan dan Keterbatasan'),
  ('p',
   '**Jawaban hipotesis.** H1 diterima untuk FFT 1-D (10^{4} < N^{*} < 10^{5}) dan matched filter (10^{5} < N^{*} < 10^{6}) pada transfer pageable. Untuk STFT, CPU tetap 1,7–10,4× lebih cepat '
@@ -554,11 +547,11 @@ ISI = [('h1', 'Pendahuluan'),
  ('p',
   '**Pekerjaan lanjutan.** Penelitian selanjutnya dapat mencakup pengukuran ulang pada clock GPU yang stabil, tumpang-tindih transfer dan komputasi, korelasi berbasis FFT di GPU, akumulasi FP32 '
   'beserta analisis galatnya, pengujian H2 di Linux native, dan penggunaan sinyal SDR nyata.'),
- ('ai', '**Keterangan AI.** Teks Bab IV didrafkan oleh AI (Claude) dari hasil Bab III.'),
  ('h5', 'Pernyataan Penggunaan AI'),
  ('p',
-  'Alat AI (Claude) digunakan untuk menyusun kerangka repositori, kode pengukuran, uji kebenaran, notebook Colab, skrip grafik, dan draf teks makalah, serta menyunting bahasa. Isi yang dibuat dengan '
-  'bantuan AI diberi keterangan pada abstrak dan setiap bab, dan rinciannya tersedia di `AI_USAGE.md` pada repositori. Data pada semua tabel dan grafik hasil adalah data asli dari pengukuran '
+  'Alat AI (Claude) digunakan untuk menyusun kerangka repositori, kode pengukuran, uji kebenaran, notebook Colab, skrip grafik, dan Gambar [#arsitektur], untuk menyusun draf teks abstrak dan seluruh bab, '
+  'serta untuk menghimpun pustaka dan menyunting bahasa. AI juga merancang protokol uji pinned kedua dan replikasi di laptop kedua, serta menelusuri jalur transfer CuPy dan konfigurasi SciPy dari kode sumbernya. '
+  'Rinciannya tersedia di `AI_USAGE.md` pada repositori. Data pada semua tabel dan grafik hasil adalah data asli dari pengukuran '
   'kelompok. Seluruh angka berasal dari log CSV; tidak ada angka yang dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami dan mampu menjelaskan seluruh kode dan hasil.')]
 
 KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
@@ -583,4 +576,4 @@ KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
 PENULIS = [{'nama': 'Monica Cania', 'nim': '2411511003', 'prodi': 'Teknik Komputer', 'universitas': 'Universitas Andalas', 'kota': 'Padang', 'email': ''},
  {'nama': 'Aliyah Zahratul Salsa Dira', 'nim': '2411511011', 'prodi': 'Teknik Komputer', 'universitas': 'Universitas Andalas', 'kota': 'Padang', 'email': ''}]
 
-AI_ABSTRAK = '**Keterangan AI.** Teks abstrak didrafkan oleh AI (Claude).'
+AI_ABSTRAK = None
