@@ -251,9 +251,12 @@ GAMBAR = {'arsitektur': ('ieee:arsitektur.png',
 ISI = [('h1', 'Pendahuluan'),
  ('h2', 'Latar Belakang'),
  ('p',
-  'Penerima radio berbasis perangkat lunak (*software-defined radio*) mengubah sinyal analog menjadi aliran sampel kompleks I/Q dengan laju jutaan sampel per detik. Dua operasi utama terhadap aliran '
-  'tersebut adalah transformasi Fourier cepat (FFT) untuk analisis spektrum [@CT] dan matched filter, yaitu korelasi dengan sinyal acuan, untuk deteksi dan sinkronisasi [@TUR]. Beban keduanya '
-  'bertambah seiring panjang sinyal, sehingga keduanya layak diparalelkan pada CPU multi-core maupun GPU.'),
+  'Penerima radio berbasis perangkat lunak (*software-defined radio*) mengubah sinyal radio menjadi aliran sampel kompleks I/Q. Setiap sampel memuat komponen sefase (I) dan kuadratur (Q), sehingga '
+  'amplitudo dan fase sinyal dapat diolah secara digital. Dua operasi utama terhadap aliran tersebut adalah transformasi Fourier cepat (FFT) untuk analisis spektrum [@CT] dan matched filter, yaitu '
+  'korelasi dengan sinyal acuan, untuk deteksi dan sinkronisasi [@TUR].'),
+ ('p',
+  'Laju sampel dapat mencapai jutaan sampel per detik, dan beban kedua operasi bertambah seiring panjang sinyal. Keduanya dapat diparalelkan pada CPU multi-core maupun GPU. Namun, GPU memiliki memori '
+  'terpisah, sehingga data harus dikirim sebelum diproses dan hasilnya harus dikembalikan. Dengan demikian, jumlah unit komputasi yang lebih banyak belum tentu menghasilkan waktu total yang lebih singkat.'),
  ('h2', 'Penelitian Terkait'),
  ('p',
   'Bash dkk. [@BASH] membandingkan cuFFT dengan FFTW multi-core dan menerapkannya pada pulse compression radar. Kim dan Bhattacharyya [@KIM] merancang channelizer polyphase berbasis GPU dengan '
@@ -516,43 +519,48 @@ ISI = [('h1', 'Pendahuluan'),
  ('tabel', 'mesin_be'),
  ('p',
   'Titik impas lebih stabil antar-mesin (Tabel [$mesin_be]). STFT di CPU lebih cepat daripada GPU pageable di semua lingkungan. Titik impas FFT 1-D berada di sekitar N = 10^{5} atau di bawahnya. '
-  'Korelasi hampir impas pada N = 10^{5} (0,97–1,17) dan lebih cepat di GPU mulai N = 10^{6}.'),
+  'Korelasi hampir impas pada N = 10^{5} (0,97–1,17).'),
  ('p',
   '**Penyebab.** Perbedaan `scipy.fft` antara Windows dan WSL2 sesuai dengan konfigurasi kompilasi paketnya (Bab III-B). Pada H3, laptop 2 memiliki 8 core fisik, sehingga p = 8 tidak memerlukan SMT; '
   'hal ini sejalan dengan nilai e pada p = 8 yang lebih rendah, yaitu 0,111 berbanding 0,192. Penyebab korelasi yang lebih lambat di WSL2 tidak diteliti. **Rekomendasi.** Kesimpulan mengenai STFT '
-  'dan titik impas FFT 1-D berlaku di kedua laptop, sedangkan H3 pada N = 10^{7} tidak dapat digeneralisasi dari satu mesin. Setiap lingkungan hanya diukur dalam satu sesi, dan beberapa skenario '
+  'dan titik impas FFT 1-D berlaku di kedua laptop, sedangkan H3 pada N = 10^{7} tidak dapat digeneralisasi dari satu mesin. Beberapa skenario '
   'memuat run lambat (misalnya FFT 1-D p = 4 di WSL2 pada N = 10^{6}: 4,57–10,12 ms), sehingga selisih kecil tidak ditafsirkan.'),
  ('h2', 'Stabilitas Pengukuran'),
  ('p',
-  'Sebagian besar skenario memiliki simpangan baku yang kecil terhadap mediannya, dengan empat pengecualian. Pertama, korelasi CPU pada p = 4 dengan N = 10^{5} dan 10^{6} memuat run lambat dengan '
+  'Sebagian besar skenario memiliki simpangan baku yang kecil. Median digunakan karena terdapat empat pengecualian. Pertama, korelasi CPU pada p = 4 dengan N = 10^{5} dan 10^{6} memuat run lambat dengan '
   'simpangan baku 26% dari median. Kedua, dua run pertama kernel korelasi GPU pada N = 10^{6} masih 25,2 dan 25,4 ms, sedangkan median kernel 11,7 ms, karena clock GPU belum meningkat (clock SM 735 '
   'MHz sebelum dan 1590 MHz sesudahnya). Ketiga, D2H FFT pada N = 10^{6} (median 3,99 ms) lebih lama daripada total ujung-ke-ujung (3,67 ms), sehingga jumlah komponennya 1,56× total; penyebabnya '
-  'belum teridentifikasi. Keempat, kernel FFT GPU pada N = 10^{5} memuat satu pencilan (0,260 ms di antara run ±0,056 ms). Median digunakan karena tidak peka terhadap pencilan tersebut.'),
+  'belum teridentifikasi. Keempat, kernel FFT GPU pada N = 10^{5} memuat satu pencilan (0,260 ms di antara run ±0,056 ms).'),
  ('h1', 'Kesimpulan dan Keterbatasan'),
  ('p',
-  '**Jawaban hipotesis.** H1 diterima untuk FFT 1-D (10^{4} < N^{*} < 10^{5}) dan matched filter (10^{5} < N^{*} < 10^{6}) pada transfer pageable. Untuk STFT, CPU tetap 1,7–10,4× lebih cepat '
-  'daripada GPU hingga N = 10^{7}, sehingga titik impas tidak teramati; dengan memori pinned, titik impasnya berada antara 10^{5} dan 10^{6}. H2 didukung sebagian: di WSL2, S terbaik FFT 1-D '
-  'melebihi STFT pada N = 10^{6} dan 10^{7}, tetapi selisihnya tidak konsisten pada ukuran lain, sedangkan di Windows H2 tidak dapat diuji. H3 bergantung pada mesin dan mode daya: di laptop 1, H3 '
-  'diterima untuk N ≥ 10^{6} dan ditolak untuk N ≤ 10^{5} pada p = 8, sedangkan di laptop 2 dengan Windows, direct paralel lebih cepat pada N = 10^{7} (S_{abs}(8) = 1,37).'),
+  '**Jawaban pertanyaan riset.** Pada transfer pageable, GPU mulai lebih cepat daripada CPU multi-core pada 10^{4} < N^{*} < 10^{5} untuk FFT 1-D dan 10^{5} < N^{*} < 10^{6} untuk matched filter. Untuk STFT, CPU '
+  'tetap 1,7–10,4× lebih cepat hingga N = 10^{7}, sehingga titik impas tidak teramati. Pada N = 10^{4}, komponen terbesar waktu GPU adalah transfer untuk FFT 1-D (53% dari total) dan kernel untuk matched filter '
+  '(76%). Pembuatan plan cuFFT beserta inisialisasinya jauh lebih lama (62,3 ms), tetapi hanya terjadi sekali untuk setiap ukuran.'),
  ('p',
-  '**Rekomendasi arsitektural.** (1) Untuk analisis spektrum per frame, STFT di CPU disarankan apabila transfer bersifat pageable, dan STFT di GPU disarankan mulai N ≈ 10^{6} apabila data ditulis '
-  'langsung ke buffer pinned. (2) Untuk satu FFT panjang, GPU disarankan mulai N ≈ 10^{5}; dengan pageable percepatannya terbatas ±2–3×, sedangkan dengan pinned tanpa biaya salin percepatannya '
-  '2,8–8,8×. (3) Untuk matched filter, algoritma berbasis FFT disarankan sebagai pilihan awal, dan GPU disarankan mulai N ≈ 10^{6}. (4) `scipy.fft(workers=p)` sebaiknya dijalankan di Linux atau '
-  'WSL2, dan rasio cpu/wall serta mode daya perlu diperiksa sebelum speedup dilaporkan.'),
+  '**Jawaban hipotesis.** H1 diterima untuk FFT 1-D dan matched filter; untuk STFT, titik impas hanya teramati dengan memori pinned (10^{5} < N^{*} < 10^{6}). H2 didukung sebagian: di WSL2, S terbaik FFT 1-D '
+  'melebihi STFT pada N = 10^{6} dan 10^{7}, tetapi tidak konsisten pada ukuran lain; di Windows, H2 tidak dapat diuji. H3 bergantung pada mesin dan mode daya: pada p = 8, H3 diterima di laptop 1 untuk '
+  'N ≥ 10^{6} dan ditolak untuk N ≤ 10^{5}, sedangkan di laptop 2 dengan Windows, direct paralel lebih cepat pada N = 10^{7} (S_{abs}(8) = 1,37).'),
  ('p',
-  '**Keterbatasan.** (1) CPU dan GPU diukur di mesin dan sistem operasi yang berbeda. (2) GPU Colab digunakan bersama pengguna lain; nvidia-smi mencatat clock SM 585–1590 MHz selama pengukuran '
-  'utama. (3) Uji pinned dibandingkan dengan waktu CPU dari sesi lain. (4) Sinyal utama bersifat sintetis, dan tangkapan SDR nyata belum diuji. (5) Replikasi di laptop 2 hanya mencakup kernel CPU, '
-  'satu sesi per lingkungan, dan WSL2 berjalan di atas virtualisasi. (6) psutil di Windows tidak melaporkan clock boost, sehingga thermal throttling tidak dapat dipastikan. (7) Mode daya pada '
-  'pengukuran energy saver dibaca setelah pengukuran. (8) Hash berkas frame sintetis berbeda antara laptop 1 dan Colab, tetapi berkas tersebut tidak digunakan dalam benchmark.'),
+  '**Batas manfaat paralelisme.** Paralelisme tidak menguntungkan apabila biaya transfer melebihi penghematan komputasi (STFT dengan pageable), algoritma sekuensial yang lebih efisien tetap lebih cepat '
+  'daripada direct delapan thread (matched filter di laptop 1, N ≥ 10^{6}), atau pustaka tidak menjalankan multithreading (`scipy.fft` di Windows).'),
  ('p',
-  '**Pekerjaan lanjutan.** Penelitian selanjutnya dapat mencakup pengukuran ulang pada clock GPU yang stabil, tumpang-tindih transfer dan komputasi, korelasi berbasis FFT di GPU, akumulasi FP32 '
-  'beserta analisis galatnya, pengujian H2 di Linux native, dan penggunaan sinyal SDR nyata.'),
+  '**Rekomendasi arsitektural.** (1) STFT disarankan di CPU apabila transfer bersifat pageable, dan di GPU mulai N ≈ 10^{6} apabila data ditulis langsung ke buffer pinned. (2) Satu FFT panjang disarankan '
+  'di GPU mulai N ≈ 10^{5}, dengan percepatan 1,4–2,7× pada pageable dan 2,8–8,8× pada pinned tanpa biaya salin. (3) Untuk matched filter, algoritma berbasis FFT disarankan sebagai pilihan awal, dan GPU '
+  'mulai N ≈ 10^{6}. (4) FFT paralel dengan SciPy sebaiknya dijalankan di Linux atau WSL2.'),
+ ('p',
+  '**Keterbatasan.** (1) CPU dan GPU diukur di mesin dan sistem operasi yang berbeda. (2) GPU Colab digunakan bersama pengguna lain dengan clock SM 585–1590 MHz; pada sesi dengan clock lebih tinggi, GPU sudah '
+  'lebih cepat untuk matched filter pada N = 10^{4} (1,21×), sehingga N^{*} dapat bergeser. (3) Uji pinned dibandingkan dengan waktu CPU dari sesi lain. (4) Sinyal utama bersifat sintetis. (5)'
+  ' Replikasi di laptop 2 hanya mencakup kernel CPU, satu sesi per lingkungan, dan WSL2 berjalan di atas virtualisasi. (6) psutil di Windows tidak melaporkan clock boost, sehingga thermal '
+  'throttling tidak dapat dipastikan. (7) Mode daya energy saver dibaca setelah pengukuran.'),
+ ('p',
+  '**Pekerjaan lanjutan.** Penelitian selanjutnya dapat mencakup pengukuran pada clock GPU yang stabil, tumpang-tindih transfer dan komputasi, korelasi berbasis FFT di GPU, pengujian H2 di Linux native, '
+  'dan sinyal SDR nyata.'),
  ('h5', 'Pernyataan Penggunaan AI'),
  ('p',
-  'Alat AI (Claude) digunakan untuk menyusun kerangka repositori, kode pengukuran, uji kebenaran, notebook Colab, skrip grafik, dan Gambar [#arsitektur], untuk menyusun draf teks abstrak dan seluruh bab, '
-  'serta untuk menghimpun pustaka dan menyunting bahasa. AI juga merancang protokol uji pinned kedua dan replikasi di laptop kedua, serta menelusuri jalur transfer CuPy dan konfigurasi SciPy dari kode sumbernya. '
-  'Rinciannya tersedia di `AI_USAGE.md` pada repositori. Data pada semua tabel dan grafik hasil adalah data asli dari pengukuran '
-  'kelompok. Seluruh angka berasal dari log CSV; tidak ada angka yang dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami dan mampu menjelaskan seluruh kode dan hasil.')]
+  'Alat AI (Claude) digunakan untuk menyusun kerangka repositori, kode pengukuran, uji kebenaran, notebook Colab, skrip grafik, Gambar [#arsitektur], serta draf teks abstrak dan seluruh bab, '
+  'termasuk menghimpun pustaka dan menyunting bahasa. AI juga merancang protokol uji pinned kedua dan replikasi di laptop kedua, serta menelusuri jalur transfer CuPy dan konfigurasi SciPy dari kode sumbernya. '
+  'Rinciannya tersedia di `AI_USAGE.md`. Data pada semua tabel dan grafik hasil adalah data asli dari pengukuran '
+  'kelompok yang tercatat pada log CSV; tidak ada angka yang dibuat atau diubah oleh AI.')]
 
 KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
                'def _korelasi_prange(x, hc, out_len, m):',

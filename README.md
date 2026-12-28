@@ -85,7 +85,7 @@ python results/analisis_pinned.py            # tabel dan grafik uji memori pinne
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 716 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 722 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
@@ -333,6 +333,8 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
   untuk benchmark korelasi; tangkapan SDR nyata belum diuji.
 - Mode daya pengukuran pembanding (energy saver) dibaca setelah pengukuran,
   bukan direkam otomatis oleh harness.
+- Hash `frames_sintetis_N2x128.npz` berbeda antara laptop 1 dan Colab, tetapi berkas itu
+  tidak dipakai dalam benchmark. Hash aliran `iq_stream_10M_complex64.npy` yang dipakai identik di semua mesin.
 - Colab T4 dibagi bersama pengguna lain; varians antar-sesi dilaporkan lewat std.
 - Pengukuran utama di Windows tanpa WSL2; hanya laptop kedua yang diukur di WSL2. TOR menyarankan Linux/WSL2, tetapi Topik A tidak
   mewajibkan klaster fisik sehingga tidak ada kebutuhan MPI/Ray multi-node.

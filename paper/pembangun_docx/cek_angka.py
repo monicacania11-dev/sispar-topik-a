@@ -294,8 +294,12 @@ cek_frasa(PS, "(median 3,99 ms)", "3,99", GM("fft", "gpu_d2h", 10**6))
 cek_frasa(PS, "ujung-ke-ujung (3,67 ms)", "3,67", GM("fft", "gpu_total", 10**6))
 cek_frasa(PS, "komponennya 1,56× total", "1,56", ANA("fft", 10**6).jumlah_komponen_per_total)
 cek_frasa(PS, "(0,260 ms di antara", "0,260", gpu[(gpu.kernel == "fft") & (gpu.impl == "gpu_kernel") & (gpu.n == 10**5)].waktu_s.max() * 1e3)
-cek_frasa("**Jawaban hipotesis.**", "tetap 1,7–10,4× lebih cepat", "1,7", min(stft_l))
-cek_frasa("**Jawaban hipotesis.**", "tetap 1,7–10,4× lebih cepat", "10,4", max(stft_l))
+PR = "**Jawaban pertanyaan riset.**"
+cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "1,7", min(stft_l))
+cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "10,4", max(stft_l))
+cek_frasa(PR, "FFT 1-D (53% dari total)", "53", a4.transfer_persen)
+cek_frasa(PR, "matched filter (76%)", "76", ck[0])
+cek_frasa(PR, "jauh lebih lama (62,3 ms)", "62,3", warm[("fft", 10**4)])
 
 # --- Memori GPU (bagian 6b notebook)
 MEMG = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_memori_*.csv"))
@@ -405,6 +409,7 @@ if "pin" in K.TABEL:
             (A1, S1, ["1,2", min(fs), "1,8", max(fs), "1,2", min(ss), "1,8", max(ss), "1,1", min(cs), "1,2", max(cs)]),
             (A1, "pinned 2,05× dan 2,25×", ["2,05", cg("stft", "pinned", 10**6), "2,25", cg("stft", "pinned", 10**7)]),
             (A1, "(1,03× dan 1,05×)", ["1,03", cg("stft", "pinned_salin", 10**6), "1,05", cg("stft", "pinned_salin", 10**7)]),
+            ("**Keterbatasan.**", "pada N = 10^{4} (1,21×)", ["1,21", c_pg[0]]),
             (A1, "(1,21–2,22×)", ["1,21", min(c_pg), "2,22", max(c_pg)]),
             (A2, "pinned (6,66 ms)", ["6,66", X("fft", "h2d_pinned", 10**7)]), (A2, "salin (15,2 ms)", ["15,2", X("fft", "salin_ke_pinned", 10**7)]),
             (A2, "pageable (21,5 ms)", ["21,5", X("fft", "h2d_pageable", 10**7)]),
@@ -419,7 +424,8 @@ if "pin" in K.TABEL:
             
             (A3, "selisih 3–5%", ["3", (cg("stft", "pinned_salin", 10**6) - 1) * 100, "5", (cg("stft", "pinned_salin", 10**7) - 1) * 100]),
             (A4, "dari 54,5 menjadi 42,3 ms", ["54,5", X("fft", "total_pageable", 10**7), "42,3", X("fft", "total_pageable_ulang", 10**7)]),
-            ("**Rekomendasi arsitektural.**", "percepatannya 2,8–8,8×", ["2,8", min(f_pin), "8,8", max(f_pin)]),
+            ("**Rekomendasi arsitektural.**", "dan 2,8–8,8× pada pinned", ["2,8", min(f_pin), "8,8", max(f_pin)]),
+            ("**Rekomendasi arsitektural.**", "percepatan 1,4–2,7× pada pageable", ["1,4", min(fft_cepat), "2,7", max(fft_cepat)]),
             ("Setiap run dicatat", "280 dan 2.160 run pada dua uji", ["280", len(v1), "2160", len(v2)]),
         ]:
             for t_, v_ in zip(x[::2], x[1::2]):
