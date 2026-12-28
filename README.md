@@ -24,7 +24,8 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 | Notebook GPU (Colab T4) | [`notebooks/`](notebooks/) |
 | Spesifikasi mesin | [bagian 8](#8-lingkungan) |
 | Pengungkapan penggunaan AI | [`AI_USAGE.md`](AI_USAGE.md) |
-| Berkas checkpoint, panduan kerja, lampiran dosen | [`docs/`](docs/) |
+| Checkpoint 1 dan 2 | [`docs/checkpoint/Checkpoint_1_dan_2_Kelompok10.pdf`](docs/checkpoint/Checkpoint_1_dan_2_Kelompok10.pdf) |
+| Panduan kerja, lampiran dosen | [`docs/`](docs/) |
 
 ---
 
@@ -64,7 +65,7 @@ python bench/run_all.py             # verifikasi -> tes -> benchmark -> grafik
 
 Bagian GPU dijalankan terpisah di `notebooks/colab_gpu_topik_a.ipynb`
 (Runtime → T4 GPU). Notebook memeriksa kebenaran kernel GPU sendiri (uji cepat
-sebelum benchmark, lalu `rel_err` setiap run terhadap ambang 1e-4). Salin
+sebelum benchmark, lalu `rel_err` setiap skenario terhadap ambang 1e-4). Salin
 `gpu_colab_*.csv` dan `gpu_info_*.json` hasilnya ke `results/raw/`, lalu ulangi
 langkah 4 — grafik break-even CPU vs GPU baru muncul setelah CSV GPU tersedia.
 
@@ -128,7 +129,7 @@ paper/          Paper_IEEE_Topik_A.docx  .pdf
   pembangun_docx/       skrip pembangun paper + cek_angka.py
 slide/          Slide_Demo_Topik_A.pptx  .pdf
 docs/           PANDUAN_GPU_ULANG.md  PANDUAN_LAPTOP_2.md  JALANKAN_DI_WINDOWS.txt
-  checkpoint/   Design Brief (Checkpoint 1), Bab II (Checkpoint 2), kerangka paper
+  checkpoint/   Checkpoint 1 dan 2 (satu PDF: Design Brief, log baseline, log CSV, Bab II), kerangka paper
   dari_dosen/   lampiran dari dosen: cara menjalankan paket data, cheat sheet klaster
 AI_USAGE.md     rincian bantuan AI per berkas
 pyproject.toml  uv.lock  requirements.txt  requirements.lock
@@ -230,7 +231,7 @@ biarkan `OMP_NUM_THREADS` tidak diset. Paralelisme dikendalikan eksplisit
 per pemanggilan lewat `workers=p` dan `set_num_threads(p)`. Niat TOR —
 mencegah baseline "1 core" diam-diam memakai banyak core lewat BLAS — tetap
 terpenuhi sepenuhnya, dan diverifikasi dengan `threadpoolctl` (bukan sekadar
-membaca variabel lingkungan) pada setiap run.
+membaca variabel lingkungan) di awal setiap sesi pengukuran.
 
 Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Kalau
 `cpu/wall` tetap ~1,00 padahal core > 1, angka scaling kamu tidak sah.

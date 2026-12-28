@@ -35,8 +35,8 @@ Alat: Claude (Anthropic)
 | `results/tables/`, `results/figures/` | Dibuat oleh skrip di atas dari CSV kelompok | Tidak diubah sendiri |
 | `paper/Paper_IEEE_Topik_A.docx` / `.pdf` | Draf teks, tabel, gambar, dan tata letak; lihat bagian 3 | Tidak diubah sendiri |
 | `paper/pembangun_docx/` | Skrip pembangun paper, diagram arsitektur, dan pengecek angka ditulis AI | Tidak diubah sendiri |
-| `docs/checkpoint/DESIGN_BRIEF.md`, `KERANGKA_PAPER_IEEE.md` | Draf disusun dengan bantuan AI | Tidak diubah sendiri |
-| `docs/checkpoint/Checkpoint2_BabII_Metodologi.pdf` | Draf teks Bab II disusun AI | Tidak diubah sendiri |
+| `docs/checkpoint/Checkpoint_1_dan_2_Kelompok10.pdf` | Draf Design Brief dan Bab II disusun dengan bantuan AI; angka pada halaman log dihitung skrip dari CSV kelompok | Tidak diubah sendiri |
+| `docs/checkpoint/KERANGKA_PAPER_IEEE.md` | Draf disusun dengan bantuan AI | Tidak diubah sendiri |
 | `slide/Slide_Demo_Topik_A.pptx` / `.pdf` | Tata letak dan teks slide disusun AI dari isi paper | Tidak diubah sendiri |
 | `README.md`, `AI_USAGE.md`, `docs/PANDUAN_GPU_ULANG.md`, `docs/JALANKAN_DI_WINDOWS.txt` | Teks disusun dengan bantuan AI | Tidak diubah sendiri |
 | `data/download_verified_datasets.py`, `docs/dari_dosen/` | Bukan buatan kelompok: berkas dari dosen pengampu | – |

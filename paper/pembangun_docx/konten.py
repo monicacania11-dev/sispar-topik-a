@@ -226,7 +226,7 @@ TABEL = {'env': {'judul': 'Lingkungan Pengukuran',
               'catatan': 'Rasio > 1 berarti GPU lebih cepat. Waktu GPU dari pengukuran utama (pageable), sama untuk ketiga kolom.'}}
 
 GAMBAR = {'arsitektur': ('ieee:arsitektur.png',
-                'Alur eksperimen: pembangkitan dan verifikasi data, eksekusi kernel di CPU dan GPU, uji kebenaran per run, pencatatan CSV, serta agregasi menjadi tabel dan gambar.'),
+                'Alur eksperimen: pembangkitan dan verifikasi data, eksekusi kernel di CPU dan GPU, uji kebenaran per skenario, pencatatan CSV, serta agregasi menjadi tabel dan gambar.'),
  'kebenaran': ('fig_kriteria_kebenaran.png', 'Galat relatif maksimum per N untuk setiap kernel dan implementasi, dibandingkan ambang 10^{-4} (garis putus-putus).'),
  'waktu_fft': ('fig_waktu_vs_N_fft.png',
                'Waktu eksekusi FFT 1-D terhadap N (skala log–log): NumPy sekuensial, SciPy dengan p = 4, dan GPU (H2D, kernel, D2H, dan total). Batang galat menunjukkan simpangan baku.'),
@@ -287,7 +287,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('h2', 'Arsitektur Eksperimen'),
  ('p',
   'Alur eksperimen disajikan pada Gambar [#arsitektur]. Data dibangkitkan dari generator berseed yang sama di setiap mesin dan diverifikasi dengan hash. Kernel CPU dijalankan di laptop untuk p = 1, '
-  '2, 4, dan 8, kemudian diulang di laptop kedua (Bab III-J). Kernel GPU dijalankan di Google Colab. Setiap run dicatat sebagai satu baris CSV setelah lolos uji kebenaran, dan seluruh tabel serta '
+  '2, 4, dan 8, kemudian diulang di laptop kedua (Bab III-J). Kernel GPU dijalankan di Google Colab. Keluaran setiap skenario diuji kebenarannya, setiap run dicatat sebagai satu baris CSV, dan seluruh tabel serta '
   'gambar dibangkitkan dari CSV tersebut.'),
  ('gambar', 'arsitektur'),
  ('h2', 'Dataset dan Verifikasinya'),
@@ -348,8 +348,8 @@ ISI = [('h1', 'Pendahuluan'),
  ('p', 'Hasil dinyatakan benar jika'),
  ('eq', 'ε = ‖a − b‖_{2} / ‖a‖_{2} < 10^{−4}'),
  ('p',
-  'yang dihitung dalam `complex128`. `np.allclose` dengan toleransi bawaan tidak digunakan karena ambangnya ditujukan untuk `float64` dan menolak hasil korelasi berbasis FFT yang benar. Seluruh 34 '
-  'uji unit lolos.'),
+  'yang dihitung dalam `complex128`. `np.allclose` dengan toleransi bawaan tidak digunakan karena ambangnya ditujukan untuk `float64` dan menolak hasil korelasi berbasis FFT yang benar. Pemeriksaan '
+  'dilakukan pada keluaran run terakhir setiap skenario, dan hasilnya dicatat pada semua baris CSV skenario tersebut. Seluruh 34 uji unit lolos.'),
  ('h2', 'Reproduktibilitas'),
  ('p',
   'Seluruh eksperimen CPU diulang dengan satu perintah, `python bench/run_all.py`, yang mencakup verifikasi data, uji kebenaran, benchmark, serta pembuatan seluruh tabel dan gambar dari CSV. Skrip berhenti apabila '
@@ -371,7 +371,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('h2', 'Validasi Kebenaran'),
  ('gambar', 'kebenaran'),
  ('p',
-  '**Pola.** Galat relatif seluruh 640 run berada antara 1,2 × 10^{−7} dan 2,9 × 10^{−7} dan tidak bertambah terhadap N (Gambar [#kebenaran]). **Penyebab.** Nilai tersebut sesuai dengan presisi '
+  '**Pola.** Galat relatif semua skenario pada hasil utama berada antara 1,2 × 10^{−7} dan 2,9 × 10^{−7} dan tidak bertambah terhadap N (Gambar [#kebenaran]). **Penyebab.** Nilai tersebut sesuai dengan presisi '
   '`complex64` (±6 × 10^{−8}), dan akumulasi dilakukan dalam `complex128`. **Rekomendasi.** Seluruh skenario dapat digunakan karena galatnya lebih dari 300 kali di bawah ambang.'),
  ('h2', 'Strong Scaling CPU'),
  ('gambar', 'waktu_fft'),
@@ -477,7 +477,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('h2', 'Uji pada Rangkaian Frame RadioML 2016.10A'),
  ('tabel', 'rml'),
  ('p',
-  'Tabel [$rml] memuat hasil korelasi pada rangkaian frame RadioML. **Pola.** Seluruh 200 run lolos kriteria kebenaran dengan galat relatif maksimum 2,4 × 10^{−7}. Waktu kernel GPU pada N = 10^{7} '
+  'Tabel [$rml] memuat hasil korelasi pada rangkaian frame RadioML. **Pola.** Semua skenario (200 run) lolos kriteria kebenaran dengan galat relatif maksimum 2,4 × 10^{−7}. Waktu kernel GPU pada N = 10^{7} '
   'adalah 115,6 ms, sama dengan pada aliran sintetis (115,6 ms), dan GPU ujung-ke-ujung 2,0× lebih cepat daripada CPU tercepat (FFT sekuensial, 344,0 ms). Pada N = 10^{7}, Numba mencapai S(8) = '
   '3,68, tetapi masih sedikit lebih lambat daripada korelasi berbasis FFT sekuensial (S_{abs}(8) = 0,97). Pada N = 10^{5}, urutan implementasi CPU berbeda dari aliran sintetis. **Penyebab.** Jumlah '
   'operasi kernel tidak bergantung pada nilai sampel, sehingga waktu GPU tidak berubah. Waktu CPU diukur dalam sesi yang berbeda dan berkisar 0,7–1,9× waktu sintetis, sehingga pengaruh data tidak '
@@ -509,7 +509,7 @@ ISI = [('h1', 'Pendahuluan'),
  ('ai', '**Keterangan AI.** Protokol uji kedua dirancang oleh AI (Claude); penjelasan jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1.'),
  ('h2', 'Replikasi di Laptop Kedua'),
  ('p',
-  'Seluruh pengukuran CPU diulang di laptop 2 dengan kode, data, dan versi pustaka yang sama, di Windows dan WSL2 (masing-masing 320 run). Semua run lolos kriteria kebenaran dengan galat relatif '
+  'Seluruh pengukuran CPU diulang di laptop 2 dengan kode, data, dan versi pustaka yang sama, di Windows dan WSL2 (masing-masing 320 run). Semua skenario lolos kriteria kebenaran dengan galat relatif '
   'maksimum 2,4 × 10^{−7}. Pengaruh perangkat keras dinilai dari kedua kolom Windows, sedangkan pengaruh sistem operasi dinilai dari kedua kolom laptop 2.'),
  ('tabel', 'mesin_s'),
  ('gambar', 'mesin'),

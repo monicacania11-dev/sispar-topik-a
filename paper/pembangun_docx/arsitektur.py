@@ -19,7 +19,7 @@ def panah(x0, y0, x1, y1):
 kotak(0.3, 8.55, 9.4, 1.2, "Generator data berseed (seed 2026, v2.0.0)\n10$^7$ sampel I/Q complex64 + verifikasi SHA-256", "#eeeeee")
 kotak(0.1, 5.35, 4.7, 2.5, "Laptop 1 dan laptop 2 (CPU)\nNumPy sekuensial\nSciPy fft, workers = p\nNumba prange\np = 1, 2, 4, 8")
 kotak(5.2, 5.35, 4.7, 2.5, "Google Colab (Tesla T4)\nCuPy cuFFT\nElementwiseKernel\nH2D | kernel | D2H\n(CUDA Event)")
-kotak(0.3, 3.55, 9.4, 1.05, "Uji kebenaran per run: $\\|a-b\\|_2/\\|a\\|_2 < 10^{-4}$")
+kotak(0.3, 3.55, 9.4, 1.05, "Uji kebenaran per skenario: $\\|a-b\\|_2/\\|a\\|_2 < 10^{-4}$")
 kotak(0.3, 1.95, 9.4, 0.95, "Log CSV: satu baris per run (640 run hasil utama)")
 kotak(0.3, 0.1, 9.4, 1.2, "Agregasi: median, std, S(p), E(p), Karp-Flatt,\nbreak-even CPU vs GPU  →  tabel dan gambar", "#eeeeee")
 panah(3.5, 8.47, 2.45, 7.95); panah(6.5, 8.47, 7.55, 7.95)

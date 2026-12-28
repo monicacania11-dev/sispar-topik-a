@@ -330,7 +330,7 @@ if "rml" in K.TABEL:
         lolos = bool(rc.lolos_kebenaran.all() and rg.lolos_kebenaran.all())
         if not lolos:
             gagal.append("rml: ada run RadioML yang gagal kriteria kebenaran")
-        cek_frasa(PRM, "Seluruh 200 run", "200", len(rc) + len(rg))
+        cek_frasa(PRM, "Semua skenario (200 run)", "200", len(rc) + len(rg))
         cek_frasa(PRM, "maksimum 2,4 × 10^{−7}", "2,4", max(rc.rel_err.max(), rg.rel_err.max()) * 1e7)
         cek_frasa(PRM, "adalah 115,6 ms", "115,6", rgm[("gpu_kernel", 10**7)])
         cek_frasa(PRM, "sintetis (115,6 ms)", "115,6", GM("corr", "gpu_kernel", 10**7))
