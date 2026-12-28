@@ -1,6 +1,7 @@
 # Panduan: Benchmark GPU Ulang (Colab) dan Uji RadioML
 
-Bagian A dan B bisa dikerjakan malam ini. Bagian B (RadioML) membutuhkan unduhan dataset ±600 MB.
+Bagian A dan B sudah dikerjakan pada 21 Desember 2026; panduan ini disimpan sebagai catatan langkahnya.
+Bagian B (RadioML) membutuhkan unduhan dataset ±600 MB.
 Teks di dalam kotak kode adalah perintah yang disalin ke PowerShell satu per satu.
 
 ---

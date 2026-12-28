@@ -69,7 +69,7 @@ def jalankan_fft(csv, sizes, ps, runs, data_dir, meta):
 
         # --- scipy.fft paralel ----------------------------------------------
         for p in ps:
-            warmup_fft_cpu(x[: min(n, 4096)], p)   # plan pocketfft + pool thread
+            warmup_fft_cpu(x[: min(n, 4096)], p)   # plan ducc + pool thread
             hasil, warm, waktu = ukur(lambda: fft_cpu(x, p), runs)
             r = cc.check(ref, hasil, label=f"fft N={n} p={p}")
             tag = "T1 relatif" if p == 1 else ""
@@ -143,7 +143,7 @@ def jalankan_korelasi(csv, sizes, ps, runs, data_dir, meta):
 
 
 def jalankan_stft(csv, sizes, ps, runs, data_dir, meta):
-    """Skenario FFT ter-batch (STFT). Di sinilah workers=p punya efek nyata."""
+    """Skenario FFT ter-batch (STFT). Efek workers=p bergantung pada paket SciPy: ada di Linux/WSL2, tidak ada di Windows."""
     from src.kernels_cpu import stft_cpu, warmup_stft_cpu
     from src.kernels_seq import L_FRAME, ke_frame, stft_seq
 

@@ -197,7 +197,7 @@ par("Paralelisme berbasis proses (`multiprocessing`, joblib) ditolak karena kern
     "mendukung `np.fft` dalam mode `@njit` dan implementasi sederhana menghasilkan baseline yang tidak setara. Baseline "
     "tunggal untuk korelasi ditolak karena mencampurkan pengaruh algoritma dengan pengaruh jumlah thread. Kernel GPU dengan "
     "tiling shared memory ditolak karena algoritmanya berbeda dari versi CPU. Perkalian matriks-vektor dengan jendela "
-    "bergeser ditolak karena memerlukan ±10,2 GB pada N = 10^{7}. Klaster multi-node ditolak karena tidak diwajibkan untuk "
+    "bergeser ditolak karena memerlukan 10,24 GB pada N = 10^{7}. Klaster multi-node ditolak karena tidak diwajibkan untuk "
     "Topik A dan hanya menambah biaya serialisasi.")
 sub("4. Rencana eksperimen")
 tabel([560, 6360, 3200], ["No.", "Eksperimen", "Keluaran"], [
@@ -286,5 +286,6 @@ par("**Checkpoint 2-B** dimulai pada halaman berikutnya. Rujukan ke Bab III di d
 par("**Pernyataan penggunaan AI.** Draf Design Brief dan Bab II serta kode disusun dengan bantuan AI (Claude). Seluruh data berasal "
     "dari pengukuran kelompok. Rinciannya tersedia di `AI_USAGE.md`.")
 
+d.core_properties.title = "Checkpoint 1 dan 2: Proyek Akhir Sistem Paralel, Topik A, Kelompok 10"
 d.save(OUT)
 print("total run:", total, "| tes:", n_tes, "->", OUT)

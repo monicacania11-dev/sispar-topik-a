@@ -16,7 +16,7 @@ Dosen pengampu: Dody Ichwana Putra, Ph.D. (Eng) / Desta Yolanda, M.T.
 |---|---|
 | Paper (IEEE, PDF / Word) | [`paper/Paper_IEEE_Topik_A.pdf`](paper/Paper_IEEE_Topik_A.pdf) · [`.docx`](paper/Paper_IEEE_Topik_A.docx) |
 | Slide demo | [`slide/Slide_Demo_Topik_A.pdf`](slide/Slide_Demo_Topik_A.pdf) · [`.pptx`](slide/Slide_Demo_Topik_A.pptx) |
-| Menjalankan semua eksperimen CPU | `python bench/run_all.py` ([bagian 2](#2-reproduksi-dengan-satu-perintah)) |
+| Menjalankan benchmark utama CPU | `python bench/run_all.py` ([bagian 2](#2-reproduksi-dengan-satu-perintah)) |
 | Mengulang di komputer lain | `python bench/run_mesin.py --nama NAMA --mode-daya "..."`, supaya hasilnya tidak bercampur dengan data utama di `results/raw/` |
 | Uji kriteria kebenaran | [`tests/`](tests/) (34 tes) |
 | Log CSV mentah (semua run) | [`results/raw/`](results/raw/) (utama), [`results/antar_mesin/`](results/antar_mesin/) (laptop 2), sisanya di [bagian 3](#3-struktur-repositori) |
@@ -85,7 +85,7 @@ python results/analisis_pinned.py            # tabel dan grafik uji memori pinne
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 722 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 767 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
@@ -129,7 +129,7 @@ paper/          Paper_IEEE_Topik_A.docx  .pdf
   pembangun_docx/       skrip pembangun paper + cek_angka.py
 slide/          Slide_Demo_Topik_A.pptx  .pdf
 docs/           PANDUAN_GPU_ULANG.md  PANDUAN_LAPTOP_2.md  JALANKAN_DI_WINDOWS.txt
-  checkpoint/   Checkpoint 1 dan 2 (satu PDF: Design Brief, log baseline, log CSV, Bab II), kerangka paper
+  checkpoint/   Checkpoint 1 dan 2 (satu PDF: Design Brief, log baseline, log CSV, Bab II)
   dari_dosen/   lampiran dari dosen: cara menjalankan paket data, cheat sheet klaster
 AI_USAGE.md     rincian bantuan AI per berkas
 pyproject.toml  uv.lock  requirements.txt  requirements.lock
@@ -145,7 +145,7 @@ kesamaan data dibuktikan dengan hash SHA-256 aliran `iq_stream_10M_complex64.npy
 ```
 +-----------------------------------+      +-----------------------------------+
 | Laptop (mesin CPU utama)          |      | Google Colab (mesin GPU)          |
-| AMD Ryzen 5 7540U, 6C/12T, 15,3GB |      | 2 vCPU + NVIDIA Tesla T4 (PCIe)   |
+| AMD Ryzen 5 7540U, 6C/12T, 15,3GB |      | NVIDIA Tesla T4 (PCIe)            |
 | Windows 11, Python 3.13.9         |      | Linux, Python 3.13.18, CuPy 14.0.1|
 | bench_cpu.py: p = 1, 2, 4, 8      |      | notebook: H2D | kernel | D2H      |
 +----------------+------------------+      +-----------------+-----------------+
@@ -189,7 +189,7 @@ $$\varepsilon = \frac{\lVert a - b\rVert_2}{\lVert a\rVert_2} < 10^{-4}$$
 
 **`np.allclose` sengaja tidak dipakai.** Bukti eksekutabel ada di
 `tests/test_correctness.py::test_allclose_menolak_hasil_yang_benar`: korelasi
-berbasis FFT benar secara matematis (ε = 2,4×10⁻⁷, lolos dengan margin ~400×),
+berbasis FFT benar secara matematis (ε = 2,4×10⁻⁷, lebih dari 400 kali di bawah ambang),
 tetapi `np.allclose` dengan toleransi bawaan — yang dikalibrasi untuk `float64`,
 bukan `complex64` — **menolaknya**.
 
@@ -203,26 +203,20 @@ TOR Bagian 4 butir 3 meminta `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, dan
 `MKL_NUM_THREADS` dikunci. Mengunci ketiganya secara naif **menonaktifkan
 `scipy.fft(workers=p)`**, yaitu justru objek yang diukur.
 
-> **Perhatian:** tabel di bawah diukur di **lingkungan uji pengembangan
-> (Linux, 2 core)**, bukan di mesin kelompok. Angka ini **tidak boleh** dikutip
-> di paper sebagai hasil kelompok. Ukur ulang di mesin kalian dengan
-> `python bench/uji_omp.py` (hasil ke `results/omp/`), lalu kutip hasil itu.
-> **Hasil di mesin kelompok** (`results/omp/uji_omp_20261221T142917Z.csv`, mode
-> Best performance; pembanding energy saver di `results/arsip_energy_saver/`):
-> `scipy.fft(workers=p)` tidak memakai lebih dari satu core di keempat
-> konfigurasi (S(p) 0,98–1,05; cpu/wall sudah 1,3–1,4 pada workers = 1 dan tidak
-> naik bersama p), termasuk tanpa penguncian sama sekali. Perangkap ini tidak dapat ditunjukkan di Windows,
-> tetapi **terbukti di laptop 2 dengan WSL2** (`results/antar_mesin/laptop2_wsl2/`): S(4) FFT ter-batch
-> 1,55 bila hanya BLAS yang dikunci dan 0,97 bila `OMP_NUM_THREADS=1`. Angka WSL2 inilah yang dikutip di paper.
+Diukur di laptop 2 dengan WSL2 pada FFT ter-batch (4096 × 1024), median 7 run
+(`results/antar_mesin/laptop2_wsl2/uji_omp_20261226T151656Z.csv`):
 
-Diukur pada FFT ter-batch (2048 × 8192), lingkungan uji 2-core:
+| Variabel dikunci ke 1 | S(2) | S(4) | cpu/wall pada workers = 4 |
+|---|---|---|---|
+| (tidak ada) | 1,45 | 1,65 | 4,48 |
+| `OPENBLAS` + `MKL` + `BLIS` saja | **1,36** | **1,55** | 4,57 |
+| `OMP_NUM_THREADS` saja | **0,85** | **0,97** | 1,00 |
+| ketiganya (cara naif) | **0,97** | **1,04** | 0,99 |
 
-| Variabel dikunci ke 1 | S(2) | cpu/wall pada workers=2 |
-|---|---|---|
-| (tidak ada) | 1,52 | 1,70 |
-| `OMP_NUM_THREADS` saja | **1,00** | 1,00 |
-| `OPENBLAS` + `MKL` + `BLIS` saja | **1,69** | 1,90 |
-| ketiganya (cara naif) | **1,02** | 1,00 |
+Di laptop 1 dengan Windows (`results/omp/uji_omp_20261221T142917Z.csv`, mode Best
+performance), `scipy.fft(workers=p)` tidak menambah core yang dipakai di keempat
+konfigurasi (S(p) 0,98–1,05; cpu/wall FFT ter-batch 1,31–1,40 sudah muncul pada
+workers = 1 dan tidak naik bersama p), sehingga pengaruh penguncian ini tidak dapat ditunjukkan di sana.
 
 `OMP_NUM_THREADS=1` menjadi plafon keras bagi pool thread ducc (pustaka FFT di SciPy 1.18).
 
@@ -233,8 +227,11 @@ mencegah baseline "1 core" diam-diam memakai banyak core lewat BLAS — tetap
 terpenuhi sepenuhnya, dan diverifikasi dengan `threadpoolctl` (bukan sekadar
 membaca variabel lingkungan) di awal setiap sesi pengukuran.
 
-Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Kalau
-`cpu/wall` tetap ~1,00 padahal core > 1, angka scaling kamu tidak sah.
+Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Di Linux/WSL2,
+`cpu/wall` `scipy.fft` harus naik bersama p; kalau tetap ~1,00, periksa
+`OMP_NUM_THREADS`. Di Windows, rasio itu memang tidak naik karena paket SciPy-nya
+dikompilasi tanpa multithreading FFT (paper Bab III-B). Untuk kernel Numba,
+`cpu/wall` harus naik di semua sistem operasi.
 
 ## 7. Metodologi pengukuran
 
@@ -278,7 +275,7 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 
 > Perbandingan CPU (laptop) dan GPU (Colab) adalah **lintas mesin**. TOR Bagian 2
 > mengizinkannya untuk Topik A asalkan spesifikasi keduanya dilaporkan lengkap.
-> Colab hanya punya ±2 vCPU, jadi **angka CPU dari Colab tidak dipakai sama sekali**.
+> **Angka CPU dari Colab tidak dipakai sama sekali.**
 
 > **Catatan label CSV.** Kolom `thread_lock` di `results/arsip_energy_saver/cpu_20261221T090635Z.csv`
 > bertuliskan `OMP/OPENBLAS/MKL=1`. Label itu ditulis mati di kode versi lama dan
@@ -304,22 +301,22 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
   di empat konfigurasi penguncian thread, jadi penyebabnya bukan penguncian.
   Penyebabnya: paket SciPy 1.18.1 untuk Windows dikompilasi tanpa multithreading
   FFT (`scipy/fft/_duccfft/meson.build`, `DUCC0_NO_LOWLEVEL_THREADING`).
-- **Korelasi Numba prange scaling**: S(8) = 3,06–3,41, E(2) 0,94–0,99 untuk
+- **Korelasi Numba prange scaling**: S(8) = 3,05–3,41, E(2) 0,94–1,00 untuk
   N >= 10^5. Karp–Flatt pada p = 8 seragam 0,19–0,23.
 - **Algoritma vs paralelisme (H3)**: direct paralel mengalahkan korelasi FFT
   sekuensial hanya untuk N <= 10^5 (p >= 4–8). Untuk N >= 10^6 model
-  Amdahl–Karp–Flatt memprediksi 14–33 thread, melebihi 12 core logis.
+  Amdahl–Karp–Flatt menghitung kebutuhan 14,1–33,4 thread, melebihi 12 core logis (hasil model, bukan pengukuran).
 - **Break-even GPU (pengukuran utama, transfer pageable)**: FFT 1-D antara 10^4 dan 10^5; korelasi antara 10^5 dan
   10^6; STFT tidak tercapai sampai 10^7 (CPU tetap 1,7–10,4x lebih cepat).
 - **Memori pinned (uji kedua)**: titik impas FFT 1-D tetap; STFT turun ke antara
   10^5 dan 10^6 (hanya setara CPU bila data harus disalin dulu ke buffer pinned);
-  korelasi di GPU sudah unggul mulai 10^4 bahkan dengan pageable, paling mungkin
-  karena clock GPU lebih tinggi daripada di pengukuran utama.
+  korelasi di GPU sudah unggul mulai 10^4 bahkan dengan pageable, pada sesi
+  dengan clock GPU yang lebih tinggi daripada pengukuran utama.
 - **Laptop kedua**: `scipy.fft` juga datar di Windows, tetapi scaling di WSL2
   (S terbaik FFT 1-D 2,46 dan STFT 1,77 pada N = 10^6). H2 didukung sebagian:
   selisihnya tidak konsisten di ukuran lain. H3 bergantung pada mesin: di laptop 2
   dengan Windows, direct paralel menang pada N = 10^7 (S_abs(8) = 1,37).
-- **Mode daya**: energy saver membuat kernel CPU 1,4–2,1x lebih lambat tetapi
+- **Mode daya**: energy saver membuat kernel CPU 1,3–2,1x lebih lambat pada N = 10^7, tetapi
   menaikkan S(8) korelasi dari 3,41 ke 4,78, sehingga kesimpulan H3 berubah.
 - Seluruh 34 tes kebenaran lolos; rel_err 1,2e-7 sampai 2,9e-7 (ambang 1e-4).
 

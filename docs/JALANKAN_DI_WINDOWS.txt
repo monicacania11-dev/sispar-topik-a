@@ -17,8 +17,9 @@ LANGKAH CEPAT DI WINDOWS (PowerShell)
 
    python bench/cek_mesin.py
 
-   Periksa: cpu/wall harus NAIK bersama p. Kalau tetap ~1.00 padahal
-   core > 1, hentikan dan laporkan -- angka scaling tidak akan sah.
+   Periksa: cpu/wall kernel Numba harus NAIK bersama p. Untuk scipy.fft di
+   Windows, cpu/wall memang tidak naik karena paket SciPy-nya dikompilasi
+   tanpa multithreading FFT (paper Bab III-B).
 
 4) Jalankan semuanya (verifikasi -> tes -> benchmark -> grafik):
 
@@ -40,6 +41,7 @@ LANGKAH CEPAT DI WINDOWS (PowerShell)
    Grafik break-even CPU vs GPU baru muncul setelah langkah ini.
 
 HASILNYA ADA DI:
-   results\raw\      -> CSV mentah (semua run, untuk lampiran repo)
+   results\reproduksi\ -> CSV dari run_all.py di mesin ini
+   results\raw\      -> CSV mentah resmi yang dipakai paper
    results\tables\   -> scaling_semua.csv  <- SEMUA angka paper dari sini
    results\figures\  -> PNG untuk paper

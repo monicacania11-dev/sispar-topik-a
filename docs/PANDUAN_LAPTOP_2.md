@@ -4,8 +4,8 @@ Laptop 1 = laptop yang datanya sudah dipakai di paper (Ryzen 5 7540U). Laptop 2 
 Kedua laptop **tidak perlu disambungkan**. Laptop 2 mengulang eksperimen CPU yang sama, lalu hasilnya dibandingkan.
 Bagian GPU (Colab) tidak perlu diulang.
 
-> **Jangan jalankan `bench/run_all.py` di laptop 2.** `make_figures.py` menggabungkan semua CSV di
-> `results/raw/`, sehingga data dua laptop akan tercampur dan angka paper rusak. Pakai `bench/run_mesin.py`.
+> **Pakai `bench/run_mesin.py` di laptop 2, bukan `bench/run_all.py`.** `run_mesin.py` menyimpan hasil sebagai data
+> laptop kedua di `results/antar_mesin/`, sedangkan `run_all.py` hanya untuk mengulang benchmark laptop 1.
 
 | Langkah | Di mana | Hasil |
 |---|---|---|

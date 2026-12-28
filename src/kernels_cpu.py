@@ -2,7 +2,7 @@
 
 FFT      : scipy.fft.fft(x, workers=p)
            Catatan TOR: Numba TIDAK mendukung np.fft di mode @njit. Jangan
-           menulis FFT sendiri. scipy.fft memakai pocketfft dengan pool thread
+           menulis FFT sendiri. scipy.fft (1.18) memakai ducc dengan pool thread
            internal, dibagi per sumbu/blok.
 
 Korelasi : Numba @njit(parallel=True) + prange, jumlah thread diatur dengan
@@ -21,7 +21,7 @@ from scipy.fft import fft as _sp_fft
 def fft_cpu(x: np.ndarray, workers: int) -> np.ndarray:
     """Satu FFT 1-D panjang, paralel di dalam satu transform.
 
-    PERINGATAN: bila OMP_NUM_THREADS diset ke 1, pool thread pocketfft tidak
+    PERINGATAN: bila OMP_NUM_THREADS diset ke 1, pool thread ducc tidak
     terbentuk dan fungsi ini diam-diam berjalan serial untuk semua nilai
     workers. Lihat blok TEMUAN METODOLOGIS di src/env_lock.py.
     """
@@ -29,7 +29,7 @@ def fft_cpu(x: np.ndarray, workers: int) -> np.ndarray:
 
 
 def warmup_fft_cpu(x_kecil: np.ndarray, workers: int) -> None:
-    """Paksa pembuatan plan pocketfft & inisialisasi pool thread."""
+    """Paksa pembuatan plan ducc & inisialisasi pool thread."""
     _sp_fft(x_kecil, workers=workers)
 
 
@@ -81,7 +81,7 @@ def stft_cpu(xb: np.ndarray, workers: int) -> np.ndarray:
     """FFT ter-batch paralel atas sumbu frame (axis=1).
 
     Dibandingkan dengan fft_cpu() (satu FFT 1-D panjang), keduanya dapat
-    diparalelkan oleh pocketfft tetapi lewat mekanisme berbeda: di sini
+    diparalelkan oleh ducc tetapi lewat mekanisme berbeda: di sini
     pekerjaan dibagi ANTAR-transform yang saling bebas, sedangkan pada FFT 1-D
     tunggal pembagian terjadi DI DALAM satu transform. Perbandingan S(p)
     keduanya adalah salah satu hasil eksperimen, bukan asumsi -- jangan

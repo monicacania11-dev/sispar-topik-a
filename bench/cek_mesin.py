@@ -77,9 +77,10 @@ def main():
         if dasar is None:
             dasar = dw
         print(f"    workers={p}: wall {dw*1e3:7.1f} ms  cpu/wall {r:4.2f}  S(p) {dasar/dw:4.2f}")
-    print("    -> cpu/wall harus NAIK bersama workers. Kalau tetap ~1,00 padahal")
-    print("       core > 1, penyebab TERSERING adalah OMP_NUM_THREADS=1 di lingkungan")
-    print("       kamu, yang mematikan pool thread pocketfft. Lihat src/env_lock.py.")
+    print("    -> Di Linux/WSL2, cpu/wall harus NAIK bersama workers. Kalau tetap ~1,00,")
+    print("       periksa OMP_NUM_THREADS=1 di lingkungan kamu (lihat src/env_lock.py).")
+    print("       Di Windows, cpu/wall memang tidak naik: paket SciPy-nya dikompilasi")
+    print("       tanpa multithreading FFT (paper Bab III-B).")
 
     print(f"\n  scipy.fft SATU FFT 1-D (N = {nf*L:,}):")
     x1 = np.ones(nf * L, dtype=np.complex64)

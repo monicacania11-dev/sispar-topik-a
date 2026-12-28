@@ -249,7 +249,7 @@ cek_frasa(P89, "mengambil 53% dari waktu total", "53", a4.transfer_persen)
 cek_frasa(P89, "(63% dari jumlah", "63", (a4.gpu_h2d_ms + a4.gpu_d2h_ms) / (a4.gpu_h2d_ms + a4.gpu_d2h_ms + a4.gpu_kernel_ms) * 100)
 cek_frasa(P89, "dan 96% di N", "96", ANA("fft", 10**7).transfer_persen)
 cek_frasa(P89, "kernel cuFFT hanya 2,51 ms", "2,51", GM("fft", "gpu_kernel", 10**7))
-cek_frasa(P89, "sekitar 54× lebih cepat", "54", BE("fft", 10**7).cpu_terbaik_ms / GM("fft", "gpu_kernel", 10**7))
+cek_frasa(P89, "2,51 ms, 54× lebih cepat", "54", BE("fft", 10**7).cpu_terbaik_ms / GM("fft", "gpu_kernel", 10**7))
 cek_frasa(P89, "terbaik (135 ms)", "135", BE("fft", 10**7).cpu_terbaik_ms)
 cek_frasa(P89, "hanya 2,6× lebih cepat", "2,6", BE("fft", 10**7).rasio_cpu_per_gpu)
 cek_frasa(P89, "hanya 3,6 GB/s", "3,6", 80e6 / (GM("fft", "gpu_h2d", 10**7) * 1e-3) / 1e9)
@@ -274,26 +274,27 @@ cek_frasa(P93, "hanya 1,70 GB/s", "1,70", 80e3 / (GM("fft", "gpu_h2d", 10**4) * 
 ck = [ANA("corr", n).gpu_kernel_persen for n in (10**4, 10**5, 10**6, 10**7)]
 for f_, x in zip(["76% total", "75% di", "78% di", "68% di"], ck):
     cek_frasa(P95, f_, f_.split("%")[0], x)
-cek_frasa(P95, "±89 GFLOP/s", "89", 1.28e9 * 8 / (GM("corr", "gpu_kernel", 10**7) * 1e-3) / 1e9)
+_gf = 1.28e9 * 8 / (GM("corr", "gpu_kernel", 10**7) * 1e-3) / 1e9
+cek_frasa(P95, "setara 88,6 GFLOP/s", "88,6", _gf); cek_frasa(P95, "atau 34,8% dari puncak", "34,8", _gf / 254.4 * 100)
 cek_frasa(P95, "dalam 0,116 s", "0,116", GM("corr", "gpu_kernel", 10**7) / 1e3)
-cek_frasa("Sebagian besar skenario", "median kernel 11,7 ms", "11,7", GM("corr", "gpu_kernel", 10**6))
+cek_frasa("Median digunakan karena sebagian", "median kernel 11,7 ms", "11,7", GM("corr", "gpu_kernel", 10**6))
 KOND = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_kondisi_*.csv"))
 if KOND:
     kd = pd.read_csv(KOND[-1]); kd = kd[kd.timestamp_utc >= gpu.timestamp_utc.min()]
     kc = kd[(kd.kernel == "corr") & (kd.n == 10**6)]
-    cek_frasa("Sebagian besar skenario", "clock SM 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
-    cek_frasa("Sebagian besar skenario", "dan 1590 MHz sesudahnya", "1590", float(kc[kc.saat == "sesudah"].clock_sm_mhz.iloc[0]))
+    cek_frasa("Median digunakan karena sebagian", "clock SM 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
+    cek_frasa("Median digunakan karena sebagian", "dan 1590 MHz sesudahnya", "1590", float(kc[kc.saat == "sesudah"].clock_sm_mhz.iloc[0]))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "585", float(kd.clock_sm_mhz.min()))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "1590", float(kd.clock_sm_mhz.max()))
 else:
     gagal.append("prosa: gpu_kondisi_*.csv tidak ditemukan di results/gpu_tambahan/")
 g6 = gpu[(gpu.kernel == "corr") & (gpu.impl == "gpu_kernel") & (gpu.n == 10**6)].sort_values("run_id").waktu_s.values * 1e3
-cek_frasa("Sebagian besar skenario", "masih 25,2 dan 25,4 ms", "25,2", g6[0]); cek_frasa("Sebagian besar skenario", "masih 25,2 dan 25,4 ms", "25,4", g6[1])
-PS = "Sebagian besar skenario memiliki"
+cek_frasa("Median digunakan karena sebagian", "masih 25,2 dan 25,4 ms", "25,2", g6[0]); cek_frasa("Median digunakan karena sebagian", "masih 25,2 dan 25,4 ms", "25,4", g6[1])
+PS = "Median digunakan karena sebagian"
 cek_frasa(PS, "(median 3,99 ms)", "3,99", GM("fft", "gpu_d2h", 10**6))
 cek_frasa(PS, "ujung-ke-ujung (3,67 ms)", "3,67", GM("fft", "gpu_total", 10**6))
 cek_frasa(PS, "komponennya 1,56× total", "1,56", ANA("fft", 10**6).jumlah_komponen_per_total)
-cek_frasa(PS, "(0,260 ms di antara", "0,260", gpu[(gpu.kernel == "fft") & (gpu.impl == "gpu_kernel") & (gpu.n == 10**5)].waktu_s.max() * 1e3)
+cek_frasa(PS, "(0,260 ms; median", "0,260", gpu[(gpu.kernel == "fft") & (gpu.impl == "gpu_kernel") & (gpu.n == 10**5)].waktu_s.max() * 1e3)
 PR = "**Jawaban pertanyaan riset.**"
 cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "1,7", min(stft_l))
 cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "10,4", max(stft_l))
@@ -473,7 +474,7 @@ for a, f_, x in [
     (B2, "(431,6 berbanding 289,8 ms)", ["431,6", _m["l2"]["corr", "cpu_numba", 10**7, 8] * 1e3, "289,8", _m["w2"]["corr", "cpu_numba", 10**7, 8] * 1e3]),
     (B2, "adalah 0,85 di laptop 1, 1,37 di laptop 2 dengan Windows, dan 0,89", ["0,85", mA("w1", 10**7, 8), "1,37", mA("w2", 10**7, 8), "0,89", mA("l2", 10**7, 8)]),
     (B2, "nyaris impas (0,98)", ["0,98", mA("w2", 10**6, 8)]),
-    ("Titik impas lebih stabil", "(0,97–1,17)", ["0,97", min(mR(k, "corr", 10**5) for k in _d), "1,17", max(mR(k, "corr", 10**5) for k in _d)]),
+    ("Titik impas lebih stabil", "korelasi 0,97–1,17", ["0,97", min(mR(k, "corr", 10**5) for k in _d), "1,17", max(mR(k, "corr", 10**5) for k in _d)]),
     (B3, "0,111 berbanding 0,192", ["0,111", kfl("w2"), "0,192", kfl("w1")]), (B3, "4,57–10,12 ms", ["4,57", _x.min(), "10,12", _x.max()]),
 ]:
     for t_, v_ in zip(x[::2], x[1::2]):
@@ -494,6 +495,66 @@ for ker, c_, g_ in (("fft", "74,1", "189,7"), ("stft", "332,8", "198,8"), ("corr
     b_ = be[(be.kernel == ker) & (be.n == 10**7)].iloc[0]
     cek_frasa("Dinyatakan sebagai throughput", c_, c_, _t(b_.cpu_terbaik_ms))
     cek_frasa("Dinyatakan sebagai throughput", g_, g_, _t(b_.gpu_total_ms))
+
+# --- Simpangan baku, efisiensi, mode daya, dan uji thread di teks (dihitung dari CSV mentah)
+def _cv(d, k):
+    a = d.groupby(k).waktu_s.agg(["median", "std"])
+    return a["std"] / a["median"] * 100
+_cc, _cg = _cv(cpu, ["kernel", "impl", "n", "p"]), _cv(gpu, ["kernel", "impl", "n"])
+PS = "Median digunakan karena sebagian"
+for f_, x in [
+    ("di 9 dari 64 skenario CPU", ["9", (_cc > 25).sum(), "64", len(_cc)]),
+    ("dan 9 dari 32 skenario GPU", ["9", (_cg > 25).sum(), "32", len(_cg)]),
+    ("paling besar 6,7% (CPU) dan 11,1% (GPU)", ["6,7", _cc.xs(10**7, level="n").max(), "11,1", _cg.xs(10**7, level="n").max()]),
+    ("mencapai 26% (N", ["26", _cc[("corr", "cpu_numba", 10**5, 4)], "26", _cc[("corr", "cpu_numba", 10**6, 4)]]),
+]:
+    for t_, v_ in zip(x[::2], x[1::2]):
+        cek_frasa(PS, f_, t_, float(v_))
+if (_cc[_cc > 25].reset_index().n > 10**6).any() or (_cg[_cg > 25].reset_index().n > 10**6).any():
+    gagal.append("stabilitas: ada skenario N = 10^7 dengan simpangan baku > 25%")
+_E = lambda n, p: mS("w1", "corr", n, p) / p  # noqa: E731
+_b3 = [_E(n, 2) for n in _U[1:]]
+P3B = "**Pola.** `scipy.fft(workers=p)` tidak"
+cek_frasa(P3B, "E(2) = 0,94–1,00", "0,94", min(_b3)); cek_frasa(P3B, "E(2) = 0,94–1,00", "1,00", max(_b3))
+_e8 = [_E(n, 8) for n in _U]
+cek_frasa(P3B, "E(8) = 0,38–0,43", "0,38", min(_e8)); cek_frasa(P3B, "E(8) = 0,38–0,43", "0,43", max(_e8))
+_s8 = [mS("w1", "corr", n, 8) for n in _U]
+cek_frasa(P3B, "S(8) = 3,05–3,41", "3,05", min(_s8)); cek_frasa(P3B, "S(8) = 3,05–3,41", "3,41", max(_s8))
+_kf = [(1 / mS("w1", k, n, p) - 1 / p) / (1 - 1 / p) for k in ("fft", "stft") for n in _U for p in (2, 4, 8)]
+cek_frasa(P3B, "berkisar 0,76–1,93", "0,76", min(_kf)); cek_frasa(P3B, "berkisar 0,76–1,93", "1,93", max(_kf))
+_r48 = [mS("w1", "corr", n, 4) / mS("w1", "corr", n, 8) * 100 for n in _U[1:]]
+cek_frasa("**Rekomendasi.** Di Windows, `scipy", "80–100% dari S(8)", "80", min(_r48))
+cek_frasa("**Rekomendasi.** Di Windows, `scipy", "80–100% dari S(8)", "100", max(_r48))
+_np = {k: [_m["w1"][k, "seq_numpy", n, 1] / _m["w1"][k, "cpu_scipy", n, 1] for n in _U] for k in ("fft", "stft")}
+P2C = "Terdapat perbedaan presisi antar-pustaka"
+cek_frasa(P2C, "2,9–3,5× (FFT 1-D)", "2,9", min(_np["fft"])); cek_frasa(P2C, "2,9–3,5× (FFT 1-D)", "3,5", max(_np["fft"]))
+cek_frasa(P2C, "2,7–7,3× (STFT)", "2,7", min(_np["stft"])); cek_frasa(P2C, "2,7–7,3× (STFT)", "7,3", max(_np["stft"]))
+_md = pd.read_csv(sorted((AKAR / "results" / "arsip_energy_saver").glob("cpu_*.csv"))[-1]).groupby(["kernel", "impl", "n", "p"]).waktu_s.median() / _m["w1"]
+_m7 = _md.xs(10**7, level="n"); _n4 = [_m7[("corr", "cpu_numba", p)] for p in (1, 2, 4)]
+PMD = "**Pola.** Pada N = 10^{7}, mode Best"
+cek_frasa(PMD, "semua implementasi CPU 1,3–2,1×", "1,3", _m7.min()); cek_frasa(PMD, "semua implementasi CPU 1,3–2,1×", "2,1", _m7.max())
+cek_frasa(PMD, "Numba 2,05–2,08× lebih cepat", "2,05", min(_n4)); cek_frasa(PMD, "Numba 2,05–2,08× lebih cepat", "2,08", max(_n4))
+cek_frasa(PMD, "hanya 1,48×", "1,48", _m7[("corr", "cpu_numba", 8)])
+_oe = pd.read_csv(sorted((AKAR / "results" / "arsip_energy_saver").glob("uji_omp_*.csv"))[-1])
+_ow = pd.read_csv(sorted((AKAR / "results" / "omp").glob("uji_omp_*.csv"))[-1])
+POM = "Tidak ada konfigurasi yang menghasilkan"
+for f_, t_, v_ in [("bervariasi (0,78–1,37)", "0,78", _oe[_oe.p > 1].S_p.min()), ("bervariasi (0,78–1,37)", "1,37", _oe[_oe.p > 1].S_p.max()),
+                   ("paling tinggi 1,36", "1,36", _oe.cpu_per_wall.max())]:
+    cek_frasa(POM, f_, t_, v_)
+for ks, f_, a_, b_ in [("fft_batch", "0,99–1,05 untuk FFT ter-batch", "0,99", "1,05"), ("fft_1d", "0,98–1,05 untuk FFT 1-D", "0,98", "1,05")]:
+    _q = _ow[(_ow.kasus == ks) & (_ow.p > 1)].S_p
+    cek_frasa(POM, f_, a_, _q.min()); cek_frasa(POM, f_, b_, _q.max())
+
+_kfv = "**Penyebab.** Berdasarkan persamaan (3)"
+cek_frasa(_kfv, "sebesar 0,19–0,23", "0,19", kf.e_pada_p_max.min()); cek_frasa(_kfv, "sebesar 0,19–0,23", "0,23", kf.e_pada_p_max.max())
+cek_frasa(_kfv, "= 4,32–5,20", "4,32", kf.S_inf_amdahl.min()); cek_frasa(_kfv, "= 4,32–5,20", "5,20", kf.S_inf_amdahl.max())
+_ps = kf.set_index("n").p_bintang_amdahl
+cek_frasa(_kfv, "p^{*} = 4,03–4,23", "4,03", _ps[10**4]); cek_frasa(_kfv, "p^{*} = 4,03–4,23", "4,23", _ps[10**5])
+cek_frasa(_kfv, "menjadi 14,1–33,4 thread", "14,1", _ps[10**7]); cek_frasa(_kfv, "menjadi 14,1–33,4 thread", "33,4", _ps[10**6])
+_r5 = [mR(k, "fft", 10**5) for k in _d]
+cek_frasa("Titik impas lebih stabil", "rasio 1,00–1,88 pada", "1,00", min(_r5)); cek_frasa("Titik impas lebih stabil", "rasio 1,00–1,88 pada", "1,88", max(_r5))
+if min(_r5) < 1 or max(mR(k, "fft", 10**4) for k in _d) >= 1:
+    gagal.append("mesin: klaim titik impas FFT 10^4 < N* <= 10^5 tidak sesuai CSV")
 
 # --- SHA-256 berkas RadioML
 import json as _js  # noqa: E402

@@ -407,6 +407,18 @@ for el in list(jangkar.itersiblings()):
         ppr.append(sp)
         rpr = OxmlElement("w:rPr"); sz = OxmlElement("w:sz"); sz.set(qn("w:val"), "2"); rpr.append(sz); ppr.append(rpr)
 
+# metadata berkas: buang isian bawaan templat (judul contoh, penulis IEEE), lalu isi dengan data paper
+_pkg = d.part.package
+for _rid, _rel in list(_pkg.rels.items()):
+    if _rel.reltype.endswith("/core-properties"):
+        _pkg.rels.pop(_rid)
+cp_ = d.core_properties
+cp_.title = K.JUDUL
+cp_.author = cp_.last_modified_by = "Monica Cania; Aliyah Zahratul Salsa Dira"
+cp_.subject = "Proyek Akhir Sistem Paralel, Topik A, Kelompok 10"
+cp_.keywords = K.KATA_KUNCI
+cp_.comments = ""
+
 d.save(OUT)
 
 # ---------------------------------------------------------------- pasca-proses: label Indonesia, footer kosong

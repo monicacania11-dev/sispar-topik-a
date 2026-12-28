@@ -9,22 +9,23 @@ TEMUAN METODOLOGIS -- BACA SEBELUM MENGUBAH FILE INI
 -------------------------------------------------------------------------------
 TOR meminta OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, dan MKL_NUM_THREADS dikunci.
 Mengunci ketiganya ke 1 secara naif MEMATIKAN `scipy.fft(workers=p)`, yaitu
-justru objek yang sedang diukur. Diukur pada FFT ter-batch (2048 x 8192):
+justru objek yang sedang diukur. Diukur di laptop 2 (WSL2) pada FFT ter-batch
+(4096 x 1024), median 7 run, results/antar_mesin/laptop2_wsl2/uji_omp_*.csv:
 
-    variabel dikunci ke 1          S(2)    cpu/wall (workers=2)
+    variabel dikunci ke 1          S(4)    cpu/wall (workers=4)
     ---------------------------    ----    --------------------
-    (tidak ada)                    1,52    1,70
-    OMP_NUM_THREADS saja           1,00    1,00   <-- paralelisme mati
-    OPENBLAS + MKL + BLIS saja     1,69    1,90   <-- benar
-    ketiganya (cara naif)          1,02    1,00   <-- paralelisme mati
+    (tidak ada)                    1,65    4,48
+    OMP_NUM_THREADS saja           0,97    1,00   <-- paralelisme mati
+    OPENBLAS + MKL + BLIS saja     1,55    4,57   <-- dipakai proyek ini
+    ketiganya (cara naif)          1,04    0,99   <-- paralelisme mati
 
-Jadi OMP_NUM_THREADS=1 menjadi plafon keras bagi pool thread pocketfft.
+Jadi OMP_NUM_THREADS=1 menjadi plafon keras bagi pool thread ducc.
 Kelompok yang mengunci ketiganya lalu melaporkan "scipy.fft tidak scaling"
 sebenarnya sedang mengukur instrumentasinya sendiri, bukan pustakanya.
 
 Yang dicegah TOR adalah baseline "1 core" yang diam-diam memakai banyak core
 lewat BLAS (GEMM, SVD, dan sejenisnya). Itu dicapai sepenuhnya oleh
-lock_blas(). Pool thread pocketfft dan Numba adalah objek penelitian, dan
+lock_blas(). Pool thread ducc dan Numba adalah objek penelitian, dan
 dikendalikan secara eksplisit per pemanggilan lewat `workers=p` dan
 `set_num_threads(p)` -- bukan lewat variabel lingkungan global.
 
@@ -45,7 +46,7 @@ _BLAS_VARS = (
     "VECLIB_MAXIMUM_THREADS",
 )
 
-# OMP dipisahkan: ini plafon keras bagi pool thread pocketfft (scipy.fft).
+# OMP dipisahkan: ini plafon keras bagi pool thread ducc (scipy.fft).
 _OMP_VAR = "OMP_NUM_THREADS"
 
 _BLAS_API = {"openblas", "mkl", "blis"}
@@ -75,7 +76,7 @@ def lock_threads(n: int = 1, omp: int | None = None) -> dict:
     """Konfigurasi lingkungan baku untuk semua entry point proyek.
 
     BLAS dikunci ke n; OMP dibiarkan tidak diset (omp=None) agar pool thread
-    pocketfft tetap hidup. Baca blok TEMUAN METODOLOGIS di atas sebelum
+    ducc tetap hidup. Baca blok TEMUAN METODOLOGIS di atas sebelum
     mengubah nilai baku ini.
     """
     hasil = lock_blas(n)

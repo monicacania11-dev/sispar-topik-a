@@ -31,8 +31,8 @@ def korelasi_direct(x: np.ndarray, h: np.ndarray) -> np.ndarray:
     Loop berjalan atas M tap (128), bukan atas N sampel, sehingga tiap iterasi
     adalah satu operasi numpy bervektor. Ini implementasi numpy sekuensial
     tercepat yang mungkin untuk algoritma O(N*M), dan menjadi pembanding yang
-    jujur bagi versi Numba prange (algoritma identik, hanya urutan eksekusi
-    yang berbeda).
+    jujur bagi versi Numba prange (algoritma sama; yang berbeda adalah urutan
+    eksekusi dan akumulatornya: complex64 di sini, complex128 di Numba).
     """
     n, m = x.shape[0], h.shape[0]
     if n < m:
