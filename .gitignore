@@ -12,3 +12,5 @@ verified/
 __pycache__/
 *.npy
 *.npz
+# Hasil pengulangan run_all.py di komputer mana pun
+results/reproduksi/

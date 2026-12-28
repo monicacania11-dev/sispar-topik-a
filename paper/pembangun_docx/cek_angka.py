@@ -482,6 +482,13 @@ for f in AM.glob("*/info_mesin_*.json"):
     if not json.loads(f.read_text(encoding="utf-8"))["stream_sama_dengan_acuan"]:
         gagal.append(f"mesin: {f.name} memakai data berbeda")
 
+# --- Throughput N = 10^7 (juta sampel/s)
+_t = lambda ms: 10**7 / (ms / 1e3) / 1e6  # noqa: E731
+for ker, c_, g_ in (("fft", "74,1", "189,7"), ("stft", "332,8", "198,8"), ("corr", "33,6", "58,9")):
+    b_ = be[(be.kernel == ker) & (be.n == 10**7)].iloc[0]
+    cek_frasa("Dinyatakan sebagai throughput", c_, c_, _t(b_.cpu_terbaik_ms))
+    cek_frasa("Dinyatakan sebagai throughput", g_, g_, _t(b_.gpu_total_ms))
+
 # --- Lingkungan
 v = cpu.iloc[0]
 for kata in (v.numpy, v.scipy, v.numba, v.python, str(int(v.core_fisik)), str(int(v.core_logis))):

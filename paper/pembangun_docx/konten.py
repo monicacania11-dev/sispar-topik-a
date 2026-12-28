@@ -296,8 +296,8 @@ ISI = [('h1', 'Pendahuluan'),
   'SNR) dan satu aliran kontinu 10.000.000 sampel QPSK dengan SNR 10 dB dalam format `complex64`. Berkas diverifikasi dengan SHA-256 terhadap `dataset_manifest.json`. Hash aliran kontinu identik di '
   'kedua laptop, WSL2, dan Google Colab, sehingga semua mesin memproses sampel yang sama.'),
  ('p',
-  'Uji tambahan (Bab III-H) menggunakan frame DeepSig RadioML 2016.10A [@RML] (220 kombinasi modulasi × SNR, lisensi CC BY-NC-SA 4.0) yang dirangkai menjadi aliran 10^{7} sampel. Rangkaian tersebut '
-  'dibuat untuk keperluan benchmark dan bukan merupakan sinyal kontinu nyata.'),
+  'Uji tambahan (Bab III-H) menggunakan frame DeepSig RadioML 2016.10A [@RML] (220 kombinasi modulasi × SNR, lisensi CC BY-NC-SA 4.0) yang dirangkai menjadi aliran 10^{7} sampel. Aliran ini '
+  'merupakan rangkaian untuk keperluan benchmark dan bukan sinyal kontinu nyata.'),
  ('h2', 'Kernel dan Implementasi'),
  ('p',
   'Implementasi yang dibandingkan disajikan pada Tabel [$impl]. Implementasi CPU menggunakan NumPy [@NP], SciPy [@SP], yang rancangannya sejalan dengan FFTW [@FFTW], dan Numba [@NB], sedangkan '
@@ -352,7 +352,7 @@ ISI = [('h1', 'Pendahuluan'),
   'uji unit lolos.'),
  ('h2', 'Reproduktibilitas'),
  ('p',
-  'Seluruh eksperimen CPU diulang dengan satu perintah, `python bench/run_all.py`, yang mencakup verifikasi data, uji kebenaran, benchmark, serta pembuatan tabel dan gambar. Skrip berhenti apabila '
+  'Seluruh eksperimen CPU diulang dengan satu perintah, `python bench/run_all.py`, yang mencakup verifikasi data, uji kebenaran, benchmark, serta pembuatan seluruh tabel dan gambar dari CSV. Skrip berhenti apabila '
   'terjadi kegagalan. Eksperimen GPU dijalankan dari satu notebook Colab, sedangkan replikasi di laptop kedua dijalankan dengan `bench/run_mesin.py`. Kode, log CSV, dan pembangun makalah tersedia di '
   'github.com/monicacania11-dev/sispar-topik-a.'),
  ('h2', 'Alternatif yang Dipertimbangkan'),
@@ -433,6 +433,9 @@ ISI = [('h1', 'Pendahuluan'),
   'Untuk korelasi, kernel mendominasi: 76% total pada N = 10^{4}, 75% di 10^{5}, 78% di 10^{6}, dan 68% di 10^{7}, karena komputasinya O(N·M) sedangkan transfernya O(N). Laju komputasi pada N = '
   '10^{7} setara ±89 GFLOP/s presisi ganda (1,28 × 10^{9} perkalian-tambah kompleks × 8 FLOP dalam 0,116 s), sekitar 35% dari puncak FP64 T4 sebesar 254,4 GFLOPS [@DELL]. Akumulator `complex128` '
   'menyebabkan kernel berjalan pada unit FP64, yang kecepatannya hanya 1/32 dari FP32.'),
+ ('p',
+  'Dinyatakan sebagai throughput pada N = 10^{7}, CPU tercepat memproses 74,1, 332,8, dan 33,6 juta sampel/s untuk FFT 1-D, STFT, dan korelasi, sedangkan GPU ujung-ke-ujung memproses 189,7, 198,8, dan '
+  '58,9 juta sampel/s. Berdasarkan pengukuran tersebut, FFT 1-D dan STFT di GPU bersifat *communication-bound*, sedangkan korelasi bersifat *compute-bound*.'),
  ('p',
   '**Rekomendasi.** Pada transfer pageable, H1 diterima untuk FFT 1-D dan korelasi. Untuk STFT, titik impas tidak teramati, sehingga hanya diperoleh batas bawah N^{*} > 10^{7}. Apabila resolusi '
   'frekuensi 1024 titik mencukupi, STFT di CPU lebih disarankan; STFT tidak menggantikan FFT 1-D panjang karena keluarannya berbeda. Untuk FFT 1-D, N^{*} dapat diturunkan dengan memori pinned, '

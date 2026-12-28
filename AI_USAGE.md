@@ -28,7 +28,7 @@ Alat: Claude (Anthropic)
 | `bench/*.py` | Harness dan skrip pengukuran ditulis dengan bantuan AI; dijalankan kelompok | Tidak diubah sendiri |
 | `notebooks/colab_gpu_topik_a.ipynb` | Kode dan teks sel ditulis dengan bantuan AI; dijalankan kelompok di Colab | Tidak diubah sendiri; dua perbaikan bug di sel Colab dilakukan sesuai arahan AI |
 | `notebooks/uji_pinned_v2.py` | Protokol dan kode uji pinned kedua dirancang dan ditulis AI; dijalankan kelompok di Colab | Tidak diubah sendiri |
-| `results/make_figures.py`, `analisis_lanjut.py`, `fig_mode_daya.py` | Skrip tabel dan grafik ditulis dengan bantuan AI | Tidak diubah sendiri |
+| `results/buat_semua.py`, `make_figures.py`, `analisis_lanjut.py`, `fig_mode_daya.py` | Skrip tabel dan grafik ditulis dengan bantuan AI | Tidak diubah sendiri |
 | `results/analisis_pinned.py` | Skrip tabel dan grafik uji pinned ditulis AI | Tidak diubah sendiri |
 | `bench/run_mesin.py`, `results/bandingkan_mesin.py`, `docs/PANDUAN_LAPTOP_2.md` | Rancangan replikasi, skrip, dan panduan ditulis AI; dijalankan kelompok di laptop kedua | Tidak diubah sendiri |
 | `results/**/*.csv` mentah, `gpu_info_*.json`, `results/bukti_tes.txt` | Tidak ada; keluaran skrip di mesin kelompok | Tidak diubah sendiri |

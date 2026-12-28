@@ -59,8 +59,8 @@ python bench/run_all.py             # verifikasi -> tes -> benchmark -> grafik
 | 0 | `freeze --topik A` (bila `verified/` belum ada) | `verified/topik_a/` |
 | 1 | `verify --topik A` — SHA-256 terhadap manifest | `A=LOLOS` |
 | 2 | `pytest tests/` — kriteria kebenaran | 34 tes |
-| 3 | `bench/bench_cpu.py` — 3 kernel × 4 ukuran × 4 nilai p × ≥5 run | `results/raw/*.csv` |
-| 4 | `results/make_figures.py` | `results/tables/`, `results/figures/` |
+| 3 | `bench/bench_cpu.py` — 3 kernel × 4 ukuran × 4 nilai p × ≥5 run | `results/reproduksi/*.csv` (terpisah dari data resmi di `results/raw/`) |
+| 4 | `results/buat_semua.py`: semua tabel dan grafik dari CSV resmi, lalu cek angka paper | `results/tables/`, `results/figures/` |
 
 Bagian GPU dijalankan terpisah di `notebooks/colab_gpu_topik_a.ipynb`
 (Runtime → T4 GPU). Notebook memeriksa kebenaran kernel GPU sendiri (uji cepat
@@ -68,7 +68,13 @@ sebelum benchmark, lalu `rel_err` setiap run terhadap ambang 1e-4). Salin
 `gpu_colab_*.csv` dan `gpu_info_*.json` hasilnya ke `results/raw/`, lalu ulangi
 langkah 4 — grafik break-even CPU vs GPU baru muncul setelah CSV GPU tersedia.
 
-Langkah analisis tambahan (semua membaca CSV di repositori):
+Semua tabel dan grafik paper dibuat ulang dari CSV dengan **satu skrip**, tanpa mengukur ulang:
+
+```bash
+python results/buat_semua.py
+```
+
+Langkah satu per satu dan pengukuran tambahan:
 
 ```bash
 python bench/uji_omp.py                      # uji 4 konfigurasi penguncian thread -> results/omp/
@@ -78,11 +84,11 @@ python results/analisis_pinned.py            # tabel dan grafik uji memori pinne
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 710 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 716 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
-karena `make_figures.py` menggabungkan semua CSV di `results/raw/`. Pakai:
+supaya hasilnya tersimpan sebagai data laptop kedua. Pakai:
 
 ```bash
 python bench/run_mesin.py --nama laptop2 --mode-daya "Best performance, energy saver mati"
@@ -105,7 +111,7 @@ src/            env_lock.py  signals.py  correctness.py
 tests/          test_correctness.py        (34 tes)
 bench/          cek_mesin.py  harness.py  bench_cpu.py  run_all.py  uji_omp.py
                 bench_radioml.py  profil_memori.py  run_mesin.py
-results/        make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_pinned.py  bandingkan_mesin.py
+results/        buat_semua.py  make_figures.py  analisis_lanjut.py  fig_mode_daya.py  analisis_pinned.py  bandingkan_mesin.py
   raw/          CSV mentah data utama (CPU Best performance + GPU Colab) + gpu_info
   arsip_energy_saver/   CSV mentah pengukuran pembanding (energy saver aktif)
   arsip_gpu_v1/ CSV run GPU pertama (dipakai untuk biaya start dingin)

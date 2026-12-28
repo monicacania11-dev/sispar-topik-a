@@ -2,10 +2,14 @@
 
     python bench/run_all.py
 
-Urutan: verifikasi data -> uji kriteria kebenaran -> benchmark -> grafik.
+Urutan: verifikasi data -> uji kriteria kebenaran -> benchmark -> tabel dan grafik.
+CSV hasil pengulangan disimpan di results/reproduksi/, TERPISAH dari data resmi
+di results/raw/, supaya pengukuran dari komputer lain tidak tercampur ke dalam
+tabel paper. Tabel dan grafik dibuat ulang dari data resmi.
 Berhenti pada kegagalan pertama; angka dari run yang gagal tidak boleh dipakai.
 """
 
+import shutil
 import subprocess
 import sys
 import time
@@ -40,20 +44,28 @@ def main() -> None:
              "--out", "verified"])
     langkah("2. Uji kriteria kebenaran",
             [PY, "-m", "pytest", "tests/", "-q"])
-    langkah("3. Benchmark CPU (FFT, STFT, matched filter)",
-            [PY, "bench/bench_cpu.py", "--kernel", "all", "--runs", "5",
-             "--p", "1,2,4,8", "--tag", "cpu"])
-    langkah("4. Agregasi + grafik",
-            [PY, "results/make_figures.py"])
+    raw, ulang = REPO / "results" / "raw", REPO / "results" / "reproduksi"
+    lama = set(raw.glob("*.csv"))
+    try:
+        langkah("3. Benchmark CPU (FFT, STFT, matched filter)",
+                [PY, "bench/bench_cpu.py", "--kernel", "all", "--runs", "5",
+                 "--p", "1,2,4,8", "--tag", "cpu"])
+    finally:
+        for f in sorted(set(raw.glob("*.csv")) - lama):
+            ulang.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(f), str(ulang / f.name))
+    langkah("4. Semua tabel dan grafik dari CSV resmi + cek angka paper",
+            [PY, "results/buat_semua.py"])
 
     print("\n" + "=" * 72)
     print(f"  SELESAI dalam {time.perf_counter() - t0:.1f} s")
     print("=" * 72)
-    print("  CSV mentah : results/raw/")
-    print("  Tabel      : results/tables/")
-    print("  Grafik     : results/figures/")
+    print("  CSV pengulangan : results/reproduksi/ (tidak tercampur data resmi)")
+    print("  CSV resmi       : results/raw/")
+    print("  Tabel           : results/tables/")
+    print("  Grafik          : results/figures/")
     print("\n  Bagian GPU dijalankan terpisah: notebooks/colab_gpu_topik_a.ipynb")
-    print("  Setelah itu salin CSV-nya ke results/raw/ lalu ulangi langkah 4.")
+    print("  CSV resmi GPU sudah ada di results/raw/.")
 
 
 if __name__ == "__main__":
