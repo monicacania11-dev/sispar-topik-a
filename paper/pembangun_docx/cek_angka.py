@@ -2,7 +2,7 @@
 
 Menghitung ulang angka dari CSV mentah / tabel hasil make_figures.py dan
 analisis_lanjut.py, lalu membandingkannya dengan isi tabel di konten.py
-(sumber teks paper). Sebuah angka dianggap cocok bila selisihnya tidak lebih
+(sumber teks paper). Sebuah angka dinyatakan cocok bila selisihnya tidak lebih
 dari setengah satuan digit terakhir yang ditampilkan.
 
 Pemakaian (dari akar repositori, setelah make_figures.py dan analisis_lanjut.py):
@@ -99,7 +99,7 @@ for b in K.TABEL["be"]["isi"]:
         r = be[(be.kernel == k) & (be.n == n)].iloc[0]
         cocok(f"be {k} N={n}", b[1 + j], [r.cpu_terbaik_ms, r.gpu_total_ms, r.rasio_cpu_per_gpu])
 
-# --- Tabel ekstrapolasi Karp-Flatt
+# --- Tabel perhitungan Karp-Flatt
 for b in K.TABEL["kf"]["isi"]:
     n = N(b[0]); r = kf[kf.n == n].iloc[0]
     cocok(f"kf N={n} e", b[1], [r.e_pada_p_max]); cocok(f"kf N={n} Sinf", b[2], [r.S_inf_amdahl])
@@ -256,8 +256,8 @@ cek_frasa(P89, "hanya 3,6 GB/s", "3,6", 80e6 / (GM("fft", "gpu_h2d", 10**7) * 1e
 cek_frasa(P89, "dan 2,8 GB/s", "2,8", 80e6 / (GM("fft", "gpu_d2h", 10**7) * 1e-3) / 1e9)
 st_k = [ANA("stft", n).gpu_kernel_persen for n in (10**4, 10**5, 10**6, 10**7)]
 cek_frasa("Untuk STFT, transfer", "kernel hanya 1,4–12%", "1,4", min(st_k)); cek_frasa("Untuk STFT, transfer", "kernel hanya 1,4–12%", "12", max(st_k))
-cek_frasa("Untuk STFT, transfer", "(50,3 dan 52,7 ms)", "50,3", GM("stft", "gpu_total", 10**7))
-cek_frasa("Untuk STFT, transfer", "(50,3 dan 52,7 ms)", "52,7", GM("fft", "gpu_total", 10**7))
+cek_frasa("Untuk STFT, transfer", "adalah 50,3 dan 52,7 ms", "50,3", GM("stft", "gpu_total", 10**7))
+cek_frasa("Untuk STFT, transfer", "adalah 50,3 dan 52,7 ms", "52,7", GM("fft", "gpu_total", 10**7))
 P93 = "Pada ukuran kecil terdapat tiga"
 cek_frasa(P93, "membutuhkan 62,3 ms", "62,3", warm[("fft", 10**4)])
 cek_frasa(P93, "hanya 0,064 ms", "0,064", gm_w[("fft", "gpu_kernel", 10**4)])
@@ -265,10 +265,10 @@ cek_frasa(P93, "angkanya 175 ms", "175", warm[("stft", 10**4)])
 cek_frasa(P93, "berbanding 0,039 ms", "0,039", gm_w[("stft", "gpu_kernel", 10**4)])
 cek_frasa(P93, "hanya 1,1–1,6 kali", "1,1", warm[("corr", 10**4)] / (2 * gm_w[("corr", "gpu_kernel", 10**4)]))
 cek_frasa(P93, "hanya 1,1–1,6 kali", "1,6", warm[("corr", 10**7)] / (2 * gm_w[("corr", "gpu_kernel", 10**7)]))
-cek_frasa(P93, "(0,050 menjadi 0,056 ms)", "0,050", GM("fft", "gpu_kernel", 10**4))
-cek_frasa(P93, "(0,050 menjadi 0,056 ms)", "0,056", GM("fft", "gpu_kernel", 10**5))
-cek_frasa(P93, "(0,026 menjadi 0,038 ms)", "0,026", GM("stft", "gpu_kernel", 10**4))
-cek_frasa(P93, "(0,026 menjadi 0,038 ms)", "0,038", GM("stft", "gpu_kernel", 10**5))
+cek_frasa(P93, "dari 0,050 menjadi 0,056 ms", "0,050", GM("fft", "gpu_kernel", 10**4))
+cek_frasa(P93, "dari 0,050 menjadi 0,056 ms", "0,056", GM("fft", "gpu_kernel", 10**5))
+cek_frasa(P93, "dari 0,026 menjadi 0,038 ms", "0,026", GM("stft", "gpu_kernel", 10**4))
+cek_frasa(P93, "dari 0,026 menjadi 0,038 ms", "0,038", GM("stft", "gpu_kernel", 10**5))
 cek_frasa(P93, "membutuhkan 0,047 ms", "0,047", GM("fft", "gpu_h2d", 10**4))
 cek_frasa(P93, "hanya 1,70 GB/s", "1,70", 80e3 / (GM("fft", "gpu_h2d", 10**4) * 1e-3) / 1e9)
 ck = [ANA("corr", n).gpu_kernel_persen for n in (10**4, 10**5, 10**6, 10**7)]
@@ -282,7 +282,7 @@ KOND = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_kondisi_*.csv"))
 if KOND:
     kd = pd.read_csv(KOND[-1]); kd = kd[kd.timestamp_utc >= gpu.timestamp_utc.min()]
     kc = kd[(kd.kernel == "corr") & (kd.n == 10**6)]
-    cek_frasa("Median digunakan karena sebagian", "clock SM 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
+    cek_frasa("Median digunakan karena sebagian", "clock SM tercatat 735 MHz", "735", float(kc[kc.saat == "sebelum"].clock_sm_mhz.iloc[0]))
     cek_frasa("Median digunakan karena sebagian", "dan 1590 MHz sesudahnya", "1590", float(kc[kc.saat == "sesudah"].clock_sm_mhz.iloc[0]))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "585", float(kd.clock_sm_mhz.min()))
     cek_frasa("**Keterbatasan.**", "clock SM 585–1590 MHz", "1590", float(kd.clock_sm_mhz.max()))
@@ -300,7 +300,7 @@ cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "1,7", min(stft_l))
 cek_frasa(PR, "tetap 1,7–10,4× lebih cepat", "10,4", max(stft_l))
 cek_frasa(PR, "FFT 1-D (53% dari total)", "53", a4.transfer_persen)
 cek_frasa(PR, "matched filter (76%)", "76", ck[0])
-cek_frasa(PR, "jauh lebih lama (62,3 ms)", "62,3", warm[("fft", 10**4)])
+cek_frasa(PR, "inisialisasinya lebih lama (62,3 ms)", "62,3", warm[("fft", 10**4)])
 
 # --- Memori GPU (bagian 6b notebook)
 MEMG = sorted((AKAR / "results" / "gpu_tambahan").glob("gpu_memori_*.csv"))
@@ -348,7 +348,7 @@ if "rml" in K.TABEL:
         cek_frasa(PRM, "S_{abs}(8) = 0,97", "0,97", rcm[("seq_fft", 1, 10**7)] / rcm[("cpu_numba", 8, 10**7)])
         utama = cpu[cpu.kernel == "corr"].groupby(["impl", "p", "n"]).waktu_s.median() * 1e3
         r_s = (rcm / utama.reindex(rcm.index)).dropna()
-        cek_frasa(PRM, "berkisar 0,7–1,9×", "0,7", r_s.min()); cek_frasa(PRM, "berkisar 0,7–1,9×", "1,9", r_s.max())
+        cek_frasa(PRM, "yaitu 0,7–1,9×", "0,7", r_s.min()); cek_frasa(PRM, "yaitu 0,7–1,9×", "1,9", r_s.max())
 
 # --- Pinned vs pageable (results/pinned/): uji pertama (v1) dan uji kedua (v2, dipakai di tabel)
 if "pin" in K.TABEL:
@@ -409,11 +409,12 @@ if "pin" in K.TABEL:
             (A1, "1,2–1,3× untuk korelasi", ["1,2", min(cp_), "1,3", max(cp_)]),
             (A1, S1, ["1,2", min(fs), "1,8", max(fs), "1,2", min(ss), "1,8", max(ss), "1,1", min(cs), "1,2", max(cs)]),
             (A1, "pinned 2,05× dan 2,25×", ["2,05", cg("stft", "pinned", 10**6), "2,25", cg("stft", "pinned", 10**7)]),
-            (A1, "(1,03× dan 1,05×)", ["1,03", cg("stft", "pinned_salin", 10**6), "1,05", cg("stft", "pinned_salin", 10**7)]),
+            (A1, "hanya 1,03× dan 1,05×", ["1,03", cg("stft", "pinned_salin", 10**6), "1,05", cg("stft", "pinned_salin", 10**7)]),
             ("**Keterbatasan.**", "pada N = 10^{4} (1,21×)", ["1,21", c_pg[0]]),
             (A1, "(1,21–2,22×)", ["1,21", min(c_pg), "2,22", max(c_pg)]),
             (A2, "pinned (6,66 ms)", ["6,66", X("fft", "h2d_pinned", 10**7)]), (A2, "salin (15,2 ms)", ["15,2", X("fft", "salin_ke_pinned", 10**7)]),
-            (A2, "pageable (21,5 ms)", ["21,5", X("fft", "h2d_pageable", 10**7)]),
+            (A2, "H2D pageable 21,5 ms", ["21,5", X("fft", "h2d_pageable", 10**7)]),
+            (A2, "adalah 21,9 ms", ["21,9", X("fft", "h2d_pinned", 10**7) + X("fft", "salin_ke_pinned", 10**7)]),
             (A2, "waktunya 30,5 ms", ["30,5", D7[0]]), (A2, "18,1 ms bila", ["18,1", D7[1]]), (A2, "6,14 ms dengan", ["6,14", D7[2]]),
             (A2, "jadi 51% selisihnya", ["51", (D7[0] - D7[1]) / (D7[0] - D7[2]) * 100]),
             
@@ -473,9 +474,9 @@ for a, f_, x in [
     (B2, "dari 36,0 menjadi 26,0 ms", ["36,0", mT("w2", "stft", 10**7) * 1e3, "26,0", mT("l2", "stft", 10**7) * 1e3]),
     (B2, "(431,6 berbanding 289,8 ms)", ["431,6", _m["l2"]["corr", "cpu_numba", 10**7, 8] * 1e3, "289,8", _m["w2"]["corr", "cpu_numba", 10**7, 8] * 1e3]),
     (B2, "adalah 0,85 di laptop 1, 1,37 di laptop 2 dengan Windows, dan 0,89", ["0,85", mA("w1", 10**7, 8), "1,37", mA("w2", 10**7, 8), "0,89", mA("l2", 10**7, 8)]),
-    (B2, "nyaris impas (0,98)", ["0,98", mA("w2", 10**6, 8)]),
+    (B2, "nilai tertinggi 0,98", ["0,98", mA("w2", 10**6, 8)]),
     ("Titik impas lebih stabil", "korelasi 0,97–1,17", ["0,97", min(mR(k, "corr", 10**5) for k in _d), "1,17", max(mR(k, "corr", 10**5) for k in _d)]),
-    (B3, "0,111 berbanding 0,192", ["0,111", kfl("w2"), "0,192", kfl("w1")]), (B3, "4,57–10,12 ms", ["4,57", _x.min(), "10,12", _x.max()]),
+    (B3, "0,111, berbanding 0,192", ["0,111", kfl("w2"), "0,192", kfl("w1")]), (B3, "4,57–10,12 ms", ["4,57", _x.min(), "10,12", _x.max()]),
 ]:
     for t_, v_ in zip(x[::2], x[1::2]):
         cek_frasa(a, f_, t_, v_)
@@ -521,7 +522,7 @@ cek_frasa(P3B, "E(8) = 0,38–0,43", "0,38", min(_e8)); cek_frasa(P3B, "E(8) = 0
 _s8 = [mS("w1", "corr", n, 8) for n in _U]
 cek_frasa(P3B, "S(8) = 3,05–3,41", "3,05", min(_s8)); cek_frasa(P3B, "S(8) = 3,05–3,41", "3,41", max(_s8))
 _kf = [(1 / mS("w1", k, n, p) - 1 / p) / (1 - 1 / p) for k in ("fft", "stft") for n in _U for p in (2, 4, 8)]
-cek_frasa(P3B, "berkisar 0,76–1,93", "0,76", min(_kf)); cek_frasa(P3B, "berkisar 0,76–1,93", "1,93", max(_kf))
+cek_frasa(P3B, "antara 0,76 dan 1,93", "0,76", min(_kf)); cek_frasa(P3B, "antara 0,76 dan 1,93", "1,93", max(_kf))
 _r48 = [mS("w1", "corr", n, 4) / mS("w1", "corr", n, 8) * 100 for n in _U[1:]]
 cek_frasa("**Rekomendasi.** Di Windows, `scipy", "80–100% dari S(8)", "80", min(_r48))
 cek_frasa("**Rekomendasi.** Di Windows, `scipy", "80–100% dari S(8)", "100", max(_r48))

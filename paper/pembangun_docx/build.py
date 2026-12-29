@@ -397,7 +397,7 @@ for k in urutan_ref:
 for el in blok:
     jangkar.addprevious(el)
 
-# paragraf kosong di section terakhir dibuat sekecil mungkin agar tidak memicu halaman kosong
+# paragraf kosong di section terakhir diperkecil agar tidak memicu halaman kosong
 for el in list(jangkar.itersiblings()):
     if el.tag == qn("w:p") and not SUDAH_JADI:
         ppr = el.find(qn("w:pPr"))

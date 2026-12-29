@@ -51,7 +51,7 @@ def main():
             if p <= fisik:
                 ket = "core fisik"
             elif logis and p <= logis:
-                ket = "SMT/hyperthread -- E(p) wajar turun, jelaskan di paper"
+                ket = "SMT/hyperthread -- p melebihi core fisik, laporkan di paper"
             else:
                 ket = "OVERSUBSCRIBED -- sah, tapi WAJIB dilaporkan apa adanya"
             print(f"    p = {p}: {ket}")
@@ -77,7 +77,7 @@ def main():
         if dasar is None:
             dasar = dw
         print(f"    workers={p}: wall {dw*1e3:7.1f} ms  cpu/wall {r:4.2f}  S(p) {dasar/dw:4.2f}")
-    print("    -> Di Linux/WSL2, cpu/wall harus NAIK bersama workers. Kalau tetap ~1,00,")
+    print("    -> Di Linux/WSL2, cpu/wall harus NAIK bersama workers. Kalau tetap 1,00,")
     print("       periksa OMP_NUM_THREADS=1 di lingkungan kamu (lihat src/env_lock.py).")
     print("       Di Windows, cpu/wall memang tidak naik: paket SciPy-nya dikompilasi")
     print("       tanpa multithreading FFT (paper Bab III-B).")

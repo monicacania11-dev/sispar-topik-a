@@ -79,13 +79,13 @@ Langkah satu per satu dan pengukuran tambahan:
 
 ```bash
 python bench/uji_omp.py                      # uji 4 konfigurasi penguncian thread -> results/omp/
-python results/analisis_lanjut.py            # break-even, anatomi GPU, ekstrapolasi Karp-Flatt
+python results/analisis_lanjut.py            # break-even, anatomi GPU, perhitungan Karp-Flatt
 python results/fig_mode_daya.py              # grafik perbandingan mode daya
 python results/analisis_pinned.py            # tabel dan grafik uji memori pinned (Bab III-I)
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 767 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 768 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
@@ -228,7 +228,7 @@ terpenuhi sepenuhnya, dan diverifikasi dengan `threadpoolctl` (bukan sekadar
 membaca variabel lingkungan) di awal setiap sesi pengukuran.
 
 Konsekuensi praktis: **jalankan `python bench/cek_mesin.py` dulu.** Di Linux/WSL2,
-`cpu/wall` `scipy.fft` harus naik bersama p; kalau tetap ~1,00, periksa
+`cpu/wall` `scipy.fft` harus naik bersama p; kalau tetap 1,00, periksa
 `OMP_NUM_THREADS`. Di Windows, rasio itu memang tidak naik karena paket SciPy-nya
 dikompilasi tanpa multithreading FFT (paper Bab III-B). Untuk kernel Numba,
 `cpu/wall` harus naik di semua sistem operasi.
@@ -243,19 +243,19 @@ dikompilasi tanpa multithreading FFT (paper Bab III-B). Untuk kernel Numba,
 | ≥ 5 run | `--runs 5` (minimum dipaksakan di `harness.ukur`) |
 | Median + mean ± std | Dihitung ulang dari CSV oleh `make_figures.py` |
 | Alat ukur | `time.perf_counter()` (CPU); `cp.cuda.Event` + `synchronize()` (GPU) |
-| Karp–Flatt | e = (1/S − 1/p)/(1 − 1/p) per p, dibandingkan prediksi Amdahl |
+| Karp–Flatt | e = (1/S − 1/p)/(1 − 1/p) per p, dibandingkan hukum Amdahl |
 | Telusur angka | Satu baris CSV = satu run; tidak ada agregat yang disimpan mentah |
 
-Setiap baris CSV juga merekam frekuensi CPU saat itu, untuk mendeteksi thermal
-throttling.
+Setiap baris CSV juga merekam frekuensi CPU yang dilaporkan psutil saat itu.
 
-### Catatan p = 8 pada mesin < 8 core
+### Catatan p = 8
 
-`cap_numba_threads()` menaikkan plafon `NUMBA_NUM_THREADS` agar skenario p = 8
-tetap bisa dijalankan dalam mode **oversubscribed**. Hasilnya sah, tetapi wajib
-dilaporkan apa adanya: E(p) yang turun tajam di p = 8 pada mesin 4-core adalah
-akibat oversubscription, bukan sifat algoritma. `bench/cek_mesin.py` mencetak
-label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
+Laptop 1 memiliki 6 core fisik dan 12 core logis, sehingga p = 8 melebihi jumlah
+core fisiknya (berlabel `SMT`). Laptop 2 memiliki 8 core fisik, sehingga p = 8
+berlabel `core fisik`. `bench/cek_mesin.py` mencetak label `core fisik` / `SMT` /
+`OVERSUBSCRIBED` untuk tiap p. Pada mesin dengan core logis kurang dari 8,
+`cap_numba_threads()` menaikkan plafon `NUMBA_NUM_THREADS` supaya p = 8 tetap bisa
+dijalankan.
 
 ## 8. Lingkungan
 
@@ -271,7 +271,7 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 | numpy / scipy / numba | 2.5.5 / 1.18.1 / 0.68.1 | numpy 2.4.6 / cupy 14.0.1 (CUDA runtime 13.0) |
 | Mode daya & charger | **Utama:** Best performance, energy saver mati, charger tercolok. **Pembanding:** Balanced, energy saver aktif (dibaca setelah pengukuran) | — (terkelola Google) |
 | Frekuensi CPU (psutil) | Utama: 3201 MHz di semua run. Pembanding: 2489–3201 MHz (2489 MHz di semua run FFT) | — |
-| Thermal throttling | tidak dapat dipastikan: psutil di Windows tidak melaporkan clock boost sebenarnya | clock, suhu, dan alasan pembatasan clock dicatat dengan nvidia-smi (`results/gpu_tambahan/`) |
+| Thermal throttling | tidak diukur: psutil di Windows tidak melaporkan clock boost | clock, suhu, dan alasan pembatasan clock dicatat dengan nvidia-smi (`results/gpu_tambahan/`) |
 
 > Perbandingan CPU (laptop) dan GPU (Colab) adalah **lintas mesin**. TOR Bagian 2
 > mengizinkannya untuk Topik A asalkan spesifikasi keduanya dilaporkan lengkap.
@@ -284,7 +284,7 @@ label `core fisik` / `SMT` / `OVERSUBSCRIBED` untuk tiap p di mesin kamu.
 > tidak diubah; versi kode sekarang menulis label dari konfigurasi yang berlaku.
 
 **Laptop 2 (replikasi CPU, bukan sumber angka utama):** AMD Ryzen 7 7730U, 8 core
-fisik / 16 logis, RAM 15,4 GB (7,4 GB terlihat di WSL2), Windows 11 build
+fisik / 16 logis, RAM 15,4 GB (7,4 GB di WSL2), Windows 11 build
 10.0.26300 dan WSL2 (Linux 6.18, Ubuntu 24.04), Python 3.13.9 (GIL aktif), numpy
 2.5.5 / scipy 1.18.1 / numba 0.68.1, Best performance, energy saver mati, charger
 tercolok. Rincian: `results/antar_mesin/*/info_mesin_*.json`.
@@ -304,12 +304,13 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 - **Korelasi Numba prange scaling**: S(8) = 3,05–3,41, E(2) 0,94–1,00 untuk
   N >= 10^5. Karp–Flatt pada p = 8 seragam 0,19–0,23.
 - **Algoritma vs paralelisme (H3)**: direct paralel mengalahkan korelasi FFT
-  sekuensial hanya untuk N <= 10^5 (p >= 4–8). Untuk N >= 10^6 model
-  Amdahl–Karp–Flatt menghitung kebutuhan 14,1–33,4 thread, melebihi 12 core logis (hasil model, bukan pengukuran).
+  sekuensial hanya untuk N <= 10^5: mulai p = 4 pada N = 10^5 dan pada p = 8 untuk
+  N = 10^4. Untuk N >= 10^6, jumlah thread yang dibutuhkan 14,1–33,4, melebihi 12 core
+  logis (dihitung dari e terukur dengan rumus Karp–Flatt, bukan diukur langsung).
 - **Break-even GPU (pengukuran utama, transfer pageable)**: FFT 1-D antara 10^4 dan 10^5; korelasi antara 10^5 dan
   10^6; STFT tidak tercapai sampai 10^7 (CPU tetap 1,7–10,4x lebih cepat).
 - **Memori pinned (uji kedua)**: titik impas FFT 1-D tetap; STFT turun ke antara
-  10^5 dan 10^6 (hanya setara CPU bila data harus disalin dulu ke buffer pinned);
+  10^5 dan 10^6 (GPU hanya 1,03× dan 1,05× lebih cepat bila data harus disalin dulu ke buffer pinned);
   korelasi di GPU sudah unggul mulai 10^4 bahkan dengan pageable, pada sesi
   dengan clock GPU yang lebih tinggi daripada pengukuran utama.
 - **Laptop kedua**: `scipy.fft` juga datar di Windows, tetapi scaling di WSL2
@@ -323,8 +324,8 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 ## 9. Keterbatasan
 
 - CPU dan GPU diukur di mesin berbeda (diizinkan TOR Bagian 2 untuk Topik A).
-- Pengukuran GPU utama memakai memori *pageable* dan sebagian berjalan pada clock
-  rendah, sehingga titik impas STFT dan korelasinya berlaku untuk kondisi itu.
+- Pengukuran GPU utama memakai memori *pageable* dengan clock SM tercatat 585–1590 MHz,
+  sehingga titik impas STFT dan korelasinya berlaku untuk kondisi itu.
   Uji pinned membandingkan GPU dengan waktu CPU dari sesi lain.
 - Sinyal utama sintetis. Frame RadioML 2016.10A dirangkai menjadi aliran hanya
   untuk benchmark korelasi; tangkapan SDR nyata belum diuji.
@@ -332,7 +333,7 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
   bukan direkam otomatis oleh harness.
 - Hash `frames_sintetis_N2x128.npz` berbeda antara laptop 1 dan Colab, tetapi berkas itu
   tidak dipakai dalam benchmark. Hash aliran `iq_stream_10M_complex64.npy` yang dipakai identik di semua mesin.
-- Colab T4 dibagi bersama pengguna lain; varians antar-sesi dilaporkan lewat std.
+- Colab T4 dibagi bersama pengguna lain; simpangan baku antar-run dan clock GPU dilaporkan.
 - Pengukuran utama di Windows tanpa WSL2; hanya laptop kedua yang diukur di WSL2. TOR menyarankan Linux/WSL2, tetapi Topik A tidak
   mewajibkan klaster fisik sehingga tidak ada kebutuhan MPI/Ray multi-node.
 

@@ -30,8 +30,8 @@ def korelasi_direct(x: np.ndarray, h: np.ndarray) -> np.ndarray:
 
     Loop berjalan atas M tap (128), bukan atas N sampel, sehingga tiap iterasi
     adalah satu operasi numpy bervektor. Ini implementasi numpy sekuensial
-    tercepat yang mungkin untuk algoritma O(N*M), dan menjadi pembanding yang
-    jujur bagi versi Numba prange (algoritma sama; yang berbeda adalah urutan
+    untuk algoritma O(N*M), dan menjadi pembanding
+    bagi versi Numba prange (algoritma sama; yang berbeda adalah urutan
     eksekusi dan akumulatornya: complex64 di sini, complex128 di Numba).
     """
     n, m = x.shape[0], h.shape[0]
@@ -91,7 +91,7 @@ L_FRAME = 1024  # panjang frame STFT (pangkat 2, khas penerima RF)
 def ke_frame(x: np.ndarray, L: int = L_FRAME) -> np.ndarray:
     """Potong aliran menjadi (N//L, L) tanpa tumpang tindih, C-contiguous.
 
-    Ini beban kerja penerima RF yang realistis (spektrogram / deteksi kanal).
+    Ini beban kerja penerima RF (spektrogram / deteksi kanal).
     Dibanding satu FFT 1-D panjang dengan jumlah sampel sama, beban ini punya
     kompleksitas lebih rendah (N log L, bukan N log N) dan lokalitas cache
     jauh lebih baik, karena setiap transform muat di cache L1/L2.

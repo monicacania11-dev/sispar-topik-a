@@ -11,7 +11,7 @@ lalu menghitung, dengan presisi penuh (bukan dari tabel cetak yang dibulatkan):
                      (sekuensial maupun paralel, semua p) untuk kernel itu.
        GPU         = gpu_total (H2D + kernel + D2H, ujung ke ujung).
   2. Anatomi biaya GPU: porsi H2D, kernel, D2H terhadap gpu_total.
-  3. Ekstrapolasi Karp-Flatt untuk korelasi (uji H3):
+  3. Perhitungan Karp-Flatt untuk korelasi (uji H3):
        S(inf) = 1/e  (batas Amdahl bila e tetap)
        p*     = jumlah thread agar direct-paralel menyamai T1 absolut,
                 dari model Amdahl S(p) = 1 / (e + (1-e)/p).
@@ -143,7 +143,7 @@ def main():
     judul = {
         "breakeven": "1. BREAK-EVEN CPU TERBAIK vs GPU TOTAL (median, ms)",
         "anatomi_gpu": "2. ANATOMI BIAYA GPU (porsi terhadap gpu_total)",
-        "ekstrapolasi_corr": "3. EKSTRAPOLASI KARP-FLATT KORELASI (uji H3)",
+        "ekstrapolasi_corr": "3. PERHITUNGAN KARP-FLATT KORELASI (uji H3)",
         "presisi_fft": "4. numpy.fft (complex128) vs scipy.fft p=1 (complex64)",
     }
     for nama, df in hasil.items():

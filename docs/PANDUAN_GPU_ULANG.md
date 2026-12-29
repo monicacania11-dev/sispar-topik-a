@@ -1,7 +1,7 @@
 # Panduan: Benchmark GPU Ulang (Colab) dan Uji RadioML
 
 Bagian A dan B sudah dikerjakan pada 21 Desember 2026; panduan ini disimpan sebagai catatan langkahnya.
-Bagian B (RadioML) membutuhkan unduhan dataset ±600 MB.
+Bagian B (RadioML) membutuhkan unduhan dataset (berkas `RML2016.10a_dict.pkl` di dalamnya 640.919.653 byte).
 Teks di dalam kotak kode adalah perintah yang disalin ke PowerShell satu per satu.
 
 ---
@@ -44,8 +44,8 @@ Yang berubah di notebook versi 2:
      dan `verified\topik_a\dataset_manifest.json`.
    - Bagian 3: harus muncul **BIT-IDENTIK**.
    - Bagian 4, 5: harus muncul **LOLOS** pada uji kernel korelasi.
-   - Bagian 6: benchmark (±5–10 menit). Jangan tutup tab.
-   - Bagian 6b: profil memori GPU (±1 menit).
+   - Bagian 6: benchmark. Jangan tutup tab sampai selesai.
+   - Bagian 6b: profil memori GPU.
    - Bagian 7: mengunduh 4 berkas: `gpu_colab_*.csv`, `gpu_info_*.json`, `gpu_kondisi_*.csv`,
      `gpu_memori_*.csv`. Kalau browser bertanya soal unduhan banyak berkas, pilih **Allow**.
 4. Jangan tutup Colab dulu kalau akan mengerjakan Bagian B (RadioML GPU memakai sesi yang sama).
@@ -103,7 +103,7 @@ Lalu cek angka paper:
 python paper\pembangun_docx\cek_angka.py
 ```
 
-Kali ini **wajar kalau hasilnya TIDAK COCOK** pada angka GPU, karena paper masih memakai data GPU lama.
+Pada tahap ini hasilnya **TIDAK COCOK** untuk angka GPU, karena paper masih memakai data GPU lama.
 Kirim hasilnya ke Claude untuk memperbarui tabel dan teks paper:
 
 ```

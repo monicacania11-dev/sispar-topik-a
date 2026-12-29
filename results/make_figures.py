@@ -183,7 +183,7 @@ def fig_speedup(tab: pd.DataFrame, kernel: str):
 
 
 def fig_karp_flatt(tab: pd.DataFrame, kernel: str):
-    """Karp-Flatt e(p) + prediksi Amdahl (TOR Bagian 4 butir 7)."""
+    """Karp-Flatt e(p) + hukum Amdahl (TOR Bagian 4 butir 7)."""
     d = tab[tab["p"] > 1]
     if d.empty:
         return

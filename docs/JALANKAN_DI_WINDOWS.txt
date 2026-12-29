@@ -25,8 +25,7 @@ LANGKAH CEPAT DI WINDOWS (PowerShell)
 
    python bench/run_all.py
 
-   Perkiraan 10-25 menit tergantung mesin. Pasang charger, set mode
-   performance, tutup aplikasi berat, jangan sentuh laptop saat berjalan.
+   Pasang charger, set mode performance, tutup aplikasi berat, jangan sentuh laptop saat berjalan.
 
 5) Bagian GPU: buka notebooks/colab_gpu_topik_a.ipynb di Google Colab,
    Runtime > Change runtime type > T4 GPU. Unggah:

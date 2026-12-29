@@ -50,7 +50,7 @@ cd sispar-topik-a
 uv sync --python 3.13.9
 ```
 
-Jalankan. Jangan sentuh laptop sampai muncul **SELESAI** (perkiraan 10-25 menit):
+Jalankan. Jangan sentuh laptop sampai muncul **SELESAI**:
 
 ```
 .venv\Scripts\python bench\run_mesin.py --nama laptop2 --mode-daya "Best performance, energy saver mati"
