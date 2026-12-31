@@ -379,6 +379,8 @@ for jenis, data in K.ISI:
         blok.append(para("Heading2", data))
     elif jenis == "h5":
         blok.append(para("Heading5", data))
+        if blok[-1].find(qn("w:pPr")).find(qn("w:keepNext")) is None:  # judul tidak terpisah dari isinya
+            blok[-1].find(qn("w:pPr")).find(qn("w:pStyle")).addnext(OxmlElement("w:keepNext"))
     elif jenis == "p":
         blok.append(para("BodyText", data))
     elif jenis == "bullet":
@@ -418,6 +420,10 @@ for el in list(jangkar.itersiblings()):
         sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "0"); sp.set(qn("w:after"), "0"); sp.set(qn("w:line"), "20"); sp.set(qn("w:lineRule"), "exact")
         ppr.append(sp)
         rpr = OxmlElement("w:rPr"); sz = OxmlElement("w:sz"); sz.set(qn("w:val"), "2"); rpr.append(sz); ppr.append(rpr)
+
+# margin atas 54 pt seperti bagian isi templat IEEE A4, sama di semua bagian supaya Word dan PDF konsisten
+for sp in body.iter(qn("w:sectPr")):
+    sp.find(qn("w:pgMar")).set(qn("w:top"), "1080")
 
 # metadata berkas: buang isian bawaan templat (judul contoh, penulis IEEE), lalu isi dengan data paper
 _pkg = d.part.package
