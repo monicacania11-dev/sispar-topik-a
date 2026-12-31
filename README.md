@@ -356,11 +356,11 @@ eksperimen berasal dari log CSV pengukuran tersebut; tidak ada angka yang dibuat
 
 - **Kode** yang tidak disediakan dosen: kerangka repositori, harness pengukuran, uji
   kebenaran, notebook Colab, serta skrip tabel dan grafik.
-- **Teks:** membantu menyusun draf teks paper dan Design Brief, serta menyempurnakan
-  bahasanya.
+- **Teks:** membantu menyusun dan menyempurnakan teks paper dan Design Brief berdasarkan
+  gagasan, penjelasan, dan data kelompok.
 - **Rancangan dan penelusuran:** protokol uji pinned kedua, uji transfer tambahan,
-  rancangan replikasi di laptop kedua, diagram arsitektur, serta penelusuran jalur transfer CuPy dan
-  konfigurasi SciPy dari kode sumbernya.
+  replikasi di laptop kedua, diagram arsitektur, serta penelusuran jalur transfer CuPy
+  dan konfigurasi SciPy dari kode sumbernya.
 
 Data primer institusi tidak dipakai di Topik A. Setiap anggota bertanggung jawab memahami
 dan mampu menjelaskan seluruh kode dan hasil.

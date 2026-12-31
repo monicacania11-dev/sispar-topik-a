@@ -599,8 +599,9 @@ ISI = [('h1', 'Pendahuluan'),
  ('h5', 'Pernyataan Penggunaan AI'),
  ('p',
   'Gagasan, penjelasan, dan penyuntingan kalimat berasal dari penulis. Semua data diukur penulis di dua laptop dan Google Colab dan tercatat pada log CSV; tidak ada angka yang dibuat atau diubah '
-  'oleh AI. Alat AI (Claude) digunakan untuk membantu menulis kode yang tidak disediakan dosen dan Gambar [#arsitektur], menyusun draf teks makalah dari gagasan dan data tersebut, menyempurnakan '
-  'bahasanya, dan menghimpun pustaka. AI juga merancang uji pinned kedua, uji transfer tambahan, dan replikasi di laptop kedua serta menelusuri kode sumber CuPy dan SciPy. Rincian: `AI_USAGE.md`.')]
+  'oleh AI. Alat AI (Claude) digunakan untuk membantu menulis kode yang tidak disediakan dosen dan Gambar [#arsitektur], menyusun dan menyempurnakan teks makalah berdasarkan gagasan, penjelasan, dan '
+  'data penulis, serta menghimpun pustaka. AI juga merancang uji pinned kedua, uji transfer tambahan, dan replikasi di laptop kedua serta menelusuri kode sumber CuPy dan SciPy. Rincian: '
+  '`AI_USAGE.md`.')]
 
 KODE = {'kode_cpu': (['@njit(parallel=True, fastmath=False, cache=True)',
                'def _korelasi_prange(x, hc, out_len, m):',

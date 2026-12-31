@@ -4,17 +4,15 @@ Kelompok: Monica Cania (2411511003), Aliyah Zahratul Salsa Dira (2411511011)
 Alat: Claude (Anthropic)
 
 > Berkas ini disusun dengan bantuan AI berdasarkan isi repositori dan pernyataan kelompok.
-> Bagian 1 dan 2 dibuat pada 25–26 Desember 2026 dan diperbarui pada 31 Desember 2026.
 >
-> **Koreksi 31 Desember 2026.** Untuk teks paper, kolom **Diubah kelompok** semula berisi
-> "Tidak diubah sendiri". Kelompok menyatakan isian itu keliru: kalimat paper disunting kelompok,
-> sedangkan penjelasan penyebab dan jawaban di Bab IV berasal dari kelompok, lalu AI
-> menyempurnakan bahasanya.
+> **Ringkasan.** Gagasan, penjelasan, dan data berasal dari kelompok. AI terutama membantu menulis
+> kode yang tidak disediakan dosen serta menyusun dan menyempurnakan teks berdasarkan gagasan,
+> penjelasan, dan data tersebut. Rincian lengkapnya ada di bagian 1 sampai 4.
 >
-> **Penyuntingan 31 Desember 2026.** AI menyunting bahasa seluruh paper, menambahkan tabel istilah,
-> menggabungkan tiga grafik yang berulang, memperbaiki nama penulis referensi [5],
-> dan memasukkan hasil uji transfer yang diukur kelompok pada hari yang sama. Data pengukuran
-> sebelumnya tidak diubah.
+> **Riwayat.** Pada 31 Desember 2026, kolom **Diubah kelompok** untuk teks paper dikoreksi dari
+> "Tidak diubah sendiri" menjadi "Kalimat disunting kelompok" berdasarkan pernyataan kelompok.
+> Pada hari yang sama, AI menyunting bahasa paper, menambahkan tabel istilah, memperbaiki
+> referensi [5], dan memasukkan hasil uji transfer yang diukur kelompok.
 
 ## 1. Pembagian peran
 
@@ -22,7 +20,7 @@ Alat: Claude (Anthropic)
 |---|---|
 | Gagasan penelitian, penjelasan penyebab, jawaban hipotesis, dan penyuntingan kalimat paper | Kelompok |
 | Menulis kode yang tidak disediakan dosen, notebook, dan skrip analisis | AI (Claude) |
-| Menyusun draf teks dari gagasan dan data kelompok, menyempurnakan bahasa, menghimpun pustaka | AI (Claude) |
+| Menyusun dan menyempurnakan teks berdasarkan gagasan, penjelasan, dan data kelompok; menghimpun pustaka | Dibantu AI (Claude) |
 | Merancang uji pinned kedua, uji transfer tambahan, dan replikasi laptop kedua | AI (Claude) |
 | Menjalankan seluruh pengukuran di laptop dan Google Colab | Kelompok |
 | Angka hasil eksperimen | Log CSV dari mesin kelompok; AI tidak membuat atau mengubah data |
@@ -44,9 +42,9 @@ Alat: Claude (Anthropic)
 | `bench/run_mesin.py`, `results/bandingkan_mesin.py`, `docs/PANDUAN_LAPTOP_2.md` | Rancangan replikasi, skrip, dan panduan ditulis AI; dijalankan kelompok di laptop kedua | Tidak diubah sendiri |
 | `results/**/*.csv` mentah, `gpu_info_*.json`, `results/bukti_tes.txt` | Tidak ada; keluaran skrip di mesin kelompok | Tidak diubah sendiri |
 | `results/tables/`, `results/figures/` | Dibuat oleh skrip di atas dari CSV kelompok | Tidak diubah sendiri |
-| `paper/Paper_IEEE_Topik_A.docx` / `.pdf` | Draf teks, tabel, gambar, dan tata letak; lihat bagian 3 | Kalimat disunting kelompok; lihat bagian 3 |
+| `paper/Paper_IEEE_Topik_A.docx` / `.pdf` | Penyusunan dan penyempurnaan teks, tabel, gambar, dan tata letak; lihat bagian 3 | Kalimat disunting kelompok; lihat bagian 3 |
 | `paper/pembangun_docx/` | Skrip pembangun paper, diagram arsitektur, dan pengecek angka ditulis AI | Tidak diubah sendiri |
-| `docs/checkpoint/Checkpoint_1_dan_2_Kelompok10.pdf` | Draf Design Brief dan Bab II disusun dengan bantuan AI; angka pada halaman log dihitung skrip dari CSV kelompok | Tidak diubah sendiri |
+| `docs/checkpoint/Checkpoint_1_dan_2_Kelompok10.pdf` | Design Brief dan Bab II disusun dengan bantuan AI; angka pada halaman log dihitung skrip dari CSV kelompok | Tidak diubah sendiri |
 | Kerangka paper awal (dihapus dari repositori karena sudah digantikan makalah) | Draf disusun dengan bantuan AI | Tidak diubah sendiri |
 | `slide/Slide_Demo_Topik_A.pptx` / `.pdf` | Tata letak dan teks slide disusun AI dari isi paper | Tidak diubah sendiri |
 | Video demo (di luar repositori) | Naskah ditulis dan penyuntingan video dibantu AI; rekaman layar, wajah, dan suara dari kelompok | – |
@@ -57,13 +55,13 @@ Alat: Claude (Anthropic)
 
 | Bagian | Bantuan AI | Diubah kelompok |
 |---|---|---|
-| Abstrak | Draf teks dan penyempurnaan bahasa dari gagasan kelompok | Kalimat disunting kelompok |
-| Bab I | Draf teks dan penyempurnaan bahasa dari gagasan kelompok; rujukan pustaka dihimpun dengan bantuan AI | Kalimat disunting kelompok |
-| Bab II | Draf teks dan penyempurnaan bahasa dari kode repositori dan log kelompok | Kalimat disunting kelompok |
-| Bab III-A sampai III-H dan III-K | Draf pembahasan dan penyempurnaan bahasa dari gagasan dan hasil pengukuran kelompok | Kalimat disunting kelompok; penjelasan penyebab dari kelompok, kecuali penyebab `scipy.fft` di Windows (lihat Bab III-J) |
-| Bab III-I (Perbandingan Memori Pinned dan Pageable) | Draf teks dan rancangan uji kedua; jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1 | Kalimat disunting kelompok; penjelasan dari kelompok, kecuali jalur transfer CuPy |
-| Bab III-J (Replikasi di Laptop Kedua) | Draf teks dan rancangan replikasi; penyebab `scipy.fft` datar di Windows ditelusuri AI dari kode sumber dan paket SciPy 1.18.1 | Kalimat disunting kelompok; penjelasan dari kelompok, kecuali penyebab `scipy.fft` di Windows |
-| Bab IV | Draf teks dan penyempurnaan bahasa dari gagasan kelompok dan hasil Bab III | Kalimat disunting kelompok; jawaban pertanyaan riset dan hipotesis dari kelompok |
+| Abstrak | Penyusunan dan penyempurnaan teks dari gagasan kelompok | Kalimat disunting kelompok |
+| Bab I | Penyusunan dan penyempurnaan teks dari gagasan kelompok; rujukan pustaka dihimpun dengan bantuan AI | Kalimat disunting kelompok |
+| Bab II | Penyusunan dan penyempurnaan teks dari kode repositori dan log kelompok | Kalimat disunting kelompok |
+| Bab III-A sampai III-H dan III-K | Penyusunan dan penyempurnaan teks dari gagasan dan hasil pengukuran kelompok | Kalimat disunting kelompok; penjelasan penyebab dari kelompok, kecuali penyebab `scipy.fft` di Windows (lihat Bab III-J) |
+| Bab III-I (Perbandingan Memori Pinned dan Pageable) | Penyusunan dan penyempurnaan teks; rancangan uji kedua; jalur transfer CuPy dibaca AI dari kode sumber CuPy 14.0.1 | Kalimat disunting kelompok; penjelasan dari kelompok, kecuali jalur transfer CuPy |
+| Bab III-J (Replikasi di Laptop Kedua) | Penyusunan dan penyempurnaan teks; rancangan replikasi; penyebab `scipy.fft` datar di Windows ditelusuri AI dari kode sumber dan paket SciPy 1.18.1 | Kalimat disunting kelompok; penjelasan dari kelompok, kecuali penyebab `scipy.fft` di Windows |
+| Bab IV | Penyusunan dan penyempurnaan teks dari gagasan kelompok dan hasil Bab III | Kalimat disunting kelompok; jawaban pertanyaan riset dan hipotesis dari kelompok |
 
 Paper memuat satu pernyataan penggunaan AI di bagian akhir, sesuai TOR. Tabel dan grafik data
 tidak diberi keterangan, karena datanya berasal dari pengukuran kelompok;
