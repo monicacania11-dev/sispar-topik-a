@@ -574,6 +574,33 @@ for kata in (v.numpy, v.scipy, v.numba, v.python, str(int(v.core_fisik)), str(in
     if not any(kata in sel for bar in K.TABEL["env"]["isi"] for sel in bar):
         gagal.append(f"env: '{kata}' dari CSV tidak muncul di Tabel lingkungan")
 
+# --- Uji transfer tambahan (results/gpu_transfer/)
+_ft = sorted((AKAR / "results" / "gpu_transfer").glob("gpu_transfer_2*.csv"))
+if not _ft:
+    gagal.append("transfer: results/gpu_transfer/gpu_transfer_*.csv tidak ditemukan")
+else:
+    _tr = pd.read_csv(_ft[-1]); _tm = _tr.groupby(["kernel", "impl", "n"]).waktu_s.median() * 1e3
+    if not _tr.lolos_kebenaran.all():
+        gagal.append("transfer: ada run yang gagal kriteria kebenaran")
+    k_ = None
+    for b in K.TABEL["transfer"]["isi"]:
+        k_ = b[0] or k_
+        for sel_, i_ in zip(b[2:], ("gpu_h2d", "gpu_kernel", "gpu_d2h", "gpu_total")):
+            cocok(f"transfer {k_} {b[1]} {i_}", sel_, [_tm[_nm[k_], i_, N(b[1])]])
+    def _pt(k, n):  # porsi H2D + D2H dari jumlah ketiga komponen (%)
+        h, g, d_ = (_tm[k, i, n] for i in ("gpu_h2d", "gpu_kernel", "gpu_d2h"))
+        return (h + d_) / (h + g + d_) * 100
+    _ps_, _pc_ = [_pt("stft", n) for n in _U], [_pt("corr", n) for n in _U]
+    cek_frasa("Untuk STFT, transfer", "mencakup 74–99% dari", "74", min(_ps_)); cek_frasa("Untuk STFT, transfer", "mencakup 74–99% dari", "99", max(_ps_))
+    cek_frasa(P95, "mencakup 13–32% dari", "13", min(_pc_)); cek_frasa(P95, "mencakup 13–32% dari", "32", max(_pc_))
+    cek_frasa("Setiap run dicatat", "480 run pada uji transfer", "480", len(_tr))
+    _ct = _cv(_tr, ["kernel", "impl", "n"])
+    _fr = f"dilampaui di {(_ct > 25).sum()} dari {len(_ct)} skenario"
+    cek_frasa("Median digunakan karena sebagian", _fr, str((_ct > 25).sum()), float((_ct > 25).sum()))
+    _rt = lambda k, n: be[(be.kernel == k) & (be.n == n)].cpu_terbaik_ms.iloc[0] / _tm[k, "gpu_total", n]  # noqa: E731
+    if not (_rt("fft", 10**4) < 1 < _rt("fft", 10**5) and _rt("corr", 10**5) < 1 < _rt("corr", 10**6) and max(_rt("stft", n) for n in _U) < 1):
+        gagal.append("transfer: klaim titik impas sama tidak sesuai CSV")
+
 print(f"Angka dicek: {dicek}")
 if gagal:
     print(f"TIDAK COCOK ({len(gagal)}):")

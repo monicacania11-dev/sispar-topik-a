@@ -1,4 +1,4 @@
-"""Baseline SEKUENSIAL MURNI (T1 absolut, TOR Bagian 4 butir 2).
+"""Baseline SEKUENSIAL MURNI (T1 absolut, TOR Bagian 4 butir 1).
 
 Tidak ada pustaka paralel di sini. Thread BLAS/OpenMP dikunci ke 1 oleh
 entry point (src/env_lock.py) sebelum numpy diimpor.

@@ -85,7 +85,7 @@ python results/analisis_pinned.py            # tabel dan grafik uji memori pinne
 python bench/profil_memori.py                # profil memori CPU -> results/memori/
 python bench/bench_radioml.py                # korelasi pada frame RadioML (berkas DeepSig diunduh sendiri)
 python results/bandingkan_mesin.py           # perbandingan dua laptop (Bab III-J)
-python paper/pembangun_docx/cek_angka.py     # cek 768 angka paper terhadap CSV
+python paper/pembangun_docx/cek_angka.py     # cek 806 angka paper terhadap CSV
 ```
 
 Replikasi di laptop kedua (Windows atau WSL2) **tidak** memakai `run_all.py`,
@@ -100,6 +100,9 @@ Hasilnya masuk ke `results/antar_mesin/`. Langkah lengkap: `docs/PANDUAN_LAPTOP_
 Uji memori pinned dijalankan di Colab: bagian 9 notebook (uji pertama), lalu
 `notebooks/uji_pinned_v2.py` setelah bagian 1–5 (uji kedua, dipakai di paper).
 Hasilnya disimpan di `results/pinned/`, bukan `results/raw/`.
+
+Waktu transfer STFT dan korelasi (paper Tabel IX) diukur di Colab dengan `notebooks/uji_transfer.py`
+setelah bagian 1–5. Hasilnya disimpan di `results/gpu_transfer/`, bukan `results/raw/`.
 
 Versi seluruh pustaka dikunci di `uv.lock` (`uv sync`) dan dicatat persis dari
 lingkungan pengukuran di `requirements.lock` (`pip freeze`).
@@ -120,10 +123,13 @@ results/        buat_semua.py  make_figures.py  analisis_lanjut.py  fig_mode_day
   memori/       CSV profil memori CPU
   gpu_tambahan/ CSV memori dan kondisi GPU (clock, suhu, daya)
   radioml/      CSV uji korelasi pada frame RadioML + SHA-256 berkas aslinya
+                arsip/ = run CPU pertama (120 run, tidak dipakai di paper);
+                kontrol_sintetis_*.csv = korelasi sinyal sintetis (120 run, tidak dipakai di paper)
   pinned/       CSV uji memori pinned (uji pertama dan kedua)
+  gpu_transfer/ CSV waktu H2D, kernel, D2H, dan total per kernel (sesi Colab tambahan) + kondisi GPU
   antar_mesin/  CSV replikasi di laptop kedua (Windows dan WSL2)
   tables/  figures/     hasil turunan (dibuat ulang oleh skrip)
-notebooks/      colab_gpu_topik_a.ipynb  uji_pinned_v2.py
+notebooks/      colab_gpu_topik_a.ipynb  uji_pinned_v2.py  uji_transfer.py
 data/           download_verified_datasets.py  (skrip dosen; data TIDAK di-commit)
 paper/          Paper_IEEE_Topik_A.docx  .pdf
   pembangun_docx/       skrip pembangun paper + cek_angka.py
@@ -199,7 +205,7 @@ Numba memakai `fastmath=False` dan akumulator `complex128`.
 
 ## 6. Penguncian thread: BLAS dikunci, `OMP_NUM_THREADS` tidak
 
-TOR Bagian 4 butir 3 meminta `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, dan
+TOR Bagian 4 butir 2 meminta `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, dan
 `MKL_NUM_THREADS` dikunci. Mengunci ketiganya secara naif **menonaktifkan
 `scipy.fft(workers=p)`**, yaitu justru objek yang diukur.
 
@@ -339,12 +345,24 @@ ada di `results/arsip_energy_saver/` dan **sengaja tidak** berada di
 
 ## 10. Penggunaan AI (TOR Bagian 8 butir D)
 
-Rincian per berkas ada di `AI_USAGE.md`; ringkasannya diulang di akhir paper.
+Bagian ini ringkasan. Daftar lengkap bantuan AI per berkas ada di `AI_USAGE.md`;
+pernyataannya juga ada di akhir paper.
 
-Alat AI (Claude) dipakai untuk: menyusun kerangka repositori, menulis harness
-pengukuran dan skrip grafik, menyusun draf teks paper, serta menyunting bahasa. Seluruh **angka hasil
-eksperimen berasal dari log CSV** yang dibangkitkan di mesin kelompok; tidak ada
-angka yang dibuat atau diubah oleh AI. Setiap anggota bertanggung jawab memahami
+**Dari kelompok:** gagasan penelitian, penjelasan penyebab, jawaban hipotesis, dan penyuntingan
+kalimat paper, serta seluruh pengukuran di dua laptop dan Google Colab. Semua angka hasil
+eksperimen berasal dari log CSV pengukuran tersebut; tidak ada angka yang dibuat atau diubah oleh AI.
+
+**Dibantu AI (Claude):**
+
+- **Kode** yang tidak disediakan dosen: kerangka repositori, harness pengukuran, uji
+  kebenaran, notebook Colab, serta skrip tabel dan grafik.
+- **Teks:** membantu menyusun draf teks paper dan Design Brief, serta menyempurnakan
+  bahasanya.
+- **Rancangan dan penelusuran:** protokol uji pinned kedua, uji transfer tambahan,
+  rancangan replikasi di laptop kedua, diagram arsitektur, serta penelusuran jalur transfer CuPy dan
+  konfigurasi SciPy dari kode sumbernya.
+
+Data primer institusi tidak dipakai di Topik A. Setiap anggota bertanggung jawab memahami
 dan mampu menjelaskan seluruh kode dan hasil.
 
 ## 11. Sitasi

@@ -8,7 +8,7 @@ jadi skrip ini mengukurnya di bawah empat konfigurasi variabel lingkungan:
   tanpa_kunci : tidak ada variabel thread yang diset
   blas_saja   : OPENBLAS/MKL/BLIS = 1   (konfigurasi yang dipakai proyek)
   omp_saja    : OMP_NUM_THREADS = 1
-  semua       : BLAS + OMP = 1          (bacaan harfiah TOR Bagian 4 butir 3)
+  semua       : BLAS + OMP = 1          (bacaan harfiah TOR Bagian 4 butir 2)
 
 Setiap konfigurasi dijalankan di subprocess baru, karena variabel thread hanya
 berpengaruh bila diset SEBELUM numpy/scipy diimpor.

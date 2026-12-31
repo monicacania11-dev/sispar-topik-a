@@ -54,7 +54,7 @@ batas_proto = copy.deepcopy(tbl_proto.find(".//" + qn("w:tcBorders")))
 
 # ---------------------------------------------------------------- markup -> run
 TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`|_\{.+?\}|\^\{.+?\}|\[@[A-Z]+\])")
-ROMAWI = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV"]
+ROMAWI = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"]
 NO_GBR = {k: i + 1 for i, k in enumerate([x for j, x in K.ISI if j in ("gambar", "kode")])}
 NO_TBL = {k: ROMAWI[i] for i, k in enumerate([x for j, x in K.ISI if j == "tabel"])}
 def rujukan(t):
@@ -205,7 +205,7 @@ def gambar(kunci):
     p.alignment = 1
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_before = docx.shared.Pt(6)
-    p.add_run().add_picture(str(f), width=Inches(3.3))
+    p.add_run().add_picture(str(f), width=Inches(getattr(K, "LEBAR_GAMBAR", {}).get(kunci, 3.3)))
     el = p._p
     el.getparent().remove(el)
     return [el, para("figurecaption", keterangan)]

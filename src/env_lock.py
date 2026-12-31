@@ -1,4 +1,4 @@
-"""Penguncian thread pustaka numerik (TOR Bagian 4, butir 3).
+"""Penguncian thread pustaka numerik (TOR Bagian 4, butir 2).
 
 PENTING: fungsi-fungsi di sini HARUS dipanggil SEBELUM numpy/scipy diimpor.
 OpenBLAS/MKL membaca variabel lingkungan ini satu kali saat modul dimuat;
