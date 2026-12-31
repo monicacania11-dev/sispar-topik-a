@@ -191,7 +191,11 @@ def tabel(kunci):
         ppr.find(qn("w:pStyle")).addnext(sp)
         hasil.append(cat)
     else:
-        kosong = OxmlElement("w:p"); hasil.append(kosong)
+        # jarak 7 pt di bawah tabel tanpa catatan, sama dengan tabel yang bercatatan
+        kosong = OxmlElement("w:p"); ppr = OxmlElement("w:pPr"); sp = OxmlElement("w:spacing")
+        for a, v in (("before", "0"), ("after", "0"), ("line", "140"), ("lineRule", "exact")):
+            sp.set(qn("w:" + a), v)
+        ppr.append(sp); kosong.append(ppr); hasil.append(kosong)
     return hasil
 
 
@@ -205,6 +209,7 @@ def gambar(kunci):
     p.alignment = 1
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_before = docx.shared.Pt(6)
+    p.paragraph_format.space_after = docx.shared.Pt(0)
     p.add_run().add_picture(str(f), width=Inches(getattr(K, "LEBAR_GAMBAR", {}).get(kunci, 3.3)))
     el = p._p
     el.getparent().remove(el)
@@ -293,6 +298,8 @@ def isi_ulang(el, potongan):
 
 isi_ulang(anak[0], [(K.JUDUL, False)])
 if SUDAH_JADI:
+    if gaya(anak[1]) == gaya(anak[2]) == "Author" and not (teks_el(anak[1]) + teks_el(anak[2])).strip():
+        body.remove(anak[1])  # cukup satu baris kosong antara judul dan penulis
     blok_penulis = [el for el in anak if gaya(el) == "Author" and teks_el(el).strip()]
     assert len(blok_penulis) == 2
 else:
@@ -326,6 +333,11 @@ for k, el in enumerate(blok_penulis, start=1):
     if pn.get("email", "[email]"):  # email kosong = baris email tidak ditampilkan
         baris.append((pn.get("email", "[email]"), False))
     isi_ulang(el, baris)
+    # spasi kedua penulis disamakan supaya nama sejajar di Word
+    for lama in ppr.findall(qn("w:spacing")):
+        ppr.remove(lama)
+    sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "0"); sp.set(qn("w:beforeAutospacing"), "0"); sp.set(qn("w:after"), "40"); sp.set(qn("w:afterAutospacing"), "0")
+    ps.addnext(sp)
     if k > 1:
         cb = OxmlElement("w:r"); br = OxmlElement("w:br"); br.set(qn("w:type"), "column"); cb.append(br)
         el.find(qn("w:pPr")).addnext(cb)
@@ -429,6 +441,11 @@ with zipfile.ZipFile(OUT) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED
         if item.filename == "word/numbering.xml":
             s = data.decode("utf-8")
             s = s.replace('w:val="Fig. %1."', 'w:val="Gambar %1."').replace('w:val="TABLE %1. "', 'w:val="TABEL %1. "')
+            # jarak setelah nomor gambar/tabel: satu spasi, bukan tab (supaya sama untuk nomor 1-9 dan 10 ke atas)
+            def _suff(m):
+                lvl = re.sub(r'<w:suff [^>]*/>', "", m.group(0))
+                return lvl.replace("<w:lvlText", '<w:suff w:val="space"/><w:lvlText', 1)
+            s = re.sub(r'<w:lvl [^>]*>(?:(?!</w:lvl>).)*?w:val="(?:Gambar|TABEL) %1\.[^"]*"(?:(?!</w:lvl>).)*</w:lvl>', _suff, s, flags=re.S)
             data = s.encode("utf-8")
         if item.filename.startswith("word/footer"):
             s = data.decode("utf-8")
